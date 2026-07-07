@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consultorio Perioperatorio — ASAAR</title>
+  <style>
+    :root {
+      --azul:       #1a5276;
+      --azul-claro: #2e86c1;
+      --azul-bg:    #eaf4fb;
+      --verde:      #1e8449;
+      --verde-bg:   #eafaf1;
+      --amarillo:   #d4ac0d;
+      --amarillo-bg:#fef9e7;
+      --rojo:       #c0392b;
+      --rojo-bg:    #fdedec;
+      --gris:       #566573;
+      --gris-bg:    #f4f6f7;
+      --borde:      #d5d8dc;
+      --radio:      8px;
+      --sombra:     0 2px 8px rgba(0,0,0,.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 15px;
+      color: #2c3e50;
+      background: #ecf0f1;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      background: linear-gradient(135deg, var(--azul) 0%, var(--azul-claro) 100%);
+      color: #fff;
+      padding: 18px 24px 14px;
+      text-align: center;
+      box-shadow: 0 3px 12px rgba(0,0,0,.2);
+    }
+    .site-header h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: .3px; }
+    .site-header p  { font-size: .85rem; opacity: .85; margin-top: 2px; }
+
+    /* ── STEPPER ── */
+    .stepper {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #fff;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--borde);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .step-btn {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--borde);
+      background: var(--gris-bg);
+      color: var(--gris);
+      font-size: .78rem;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+    .step-btn:hover  { background: var(--azul-bg); border-color: var(--azul-claro); color: var(--azul); }
+    .step-btn.active { background: var(--azul); border-color: var(--azul); color: #fff; font-weight: 600; }
+    .step-btn.done   { background: var(--verde-bg); border-color: var(--verde); color: var(--verde); }
+
+    /* ── MAIN CONTAINER ── */
+    .main { max-width: 860px; margin: 24px auto; padding: 0 16px 60px; }
+
+    /* ── SECCIÓN / STEP ── */
+    .step-section { display: none; }
+    .step-section.active { display: block; }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--azul);
+      border-bottom: 3px solid var(--azul-claro);
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+    }
+    .section-subtitle {
+      font-size: .82rem;
+      color: var(--gris);
+      margin-bottom: 20px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: #fff;
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      padding: 20px 22px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--azul);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .icon { font-size: 1.1rem; }
+
+    /* ── FORM GRID ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-grid.full   { grid-template-columns: 1fr; }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: .78rem; font-weight: 600; color: var(--gris); text-transform: uppercase; letter-spacing: .4px; }
+    .field input, .field select, .field textarea {
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: .88rem;
+      color: #2c3e50;
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--azul-claro);
+      box-shadow: 0 0 0 3px rgba(46,134,193,.12);
+    }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .field .readonly-val {
+      background: var(--gris-bg);
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: .88rem;
+      color: var(--gris);
+      min-height: 36px;
+    }
+
+    /* ── ALERGIAS TABLE ── */
+    .table-scroll { overflow-x: auto; }
+    table.custom-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem;
+    }
+    .custom-table th {
+      background: var(--azul-bg);
+      color: var(--azul);
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: 700;
+      border-bottom: 2px solid var(--azul-claro);
+    }
+    .custom-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--borde);
+      vertical-align: middle;
+    }
+    .custom-table tr:last-child td { border-bottom: none; }
+    .custom-table select, .custom-table input {
+      width: 100%;
+      padding: 5px 7px;
+      border: 1px solid var(--borde);
+      border-radius: 5px;
+      font-size: .8rem;
+    }
+    .btn-remove {
+      background: none;
+      border: none;
+      color: var(--rojo);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 2px 6px;
+    }
+    .btn-add {
+      margin-top: 10px;
+      padding: 7px 16px;
+      background: var(--azul-bg);
+      border: 1px dashed var(--azul-claro);
+      border-radius: 6px;
+      color: var(--azul);
+      font-size: .82rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background .2s;
+    }
+    .btn-add:hover { background: var(--azul-claro); color: #fff; }
+
+    /* ── CHECKBOX NARSA ── */
+    .narsa-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: .85rem;
+      color: var(--verde);
+      font-weight: 600;
+    }
+    .narsa-row input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--verde); }
+
+    /* ── INFO BOX ── */
+    .info-box {
+      background: var(--amarillo-bg);
+      border-left: 4px solid var(--amarillo);
+      border-radius: 0 6px 6px 0;
+      padding: 10px 14px;
+      font-size: .82rem;
+      color: #7d6608;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .info-box.azul { background: var(--azul-bg); border-color: var(--azul-claro); color: var(--azul); }
+    .info-box.rojo { background: var(--rojo-bg); border-color: var(--rojo); color: var(--rojo); }
+    .info-box.verde { background: var(--verde-bg); border-color: var(--verde); color: var(--verde); }
+
+    /* ── ASA CARDS ── */
+    .asa-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .asa-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 2px solid var(--borde);
+      border-radius: var(--radio);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .asa-option:hover { border-color: var(--azul-claro); background: var(--azul-bg); }
+    .asa-option input[type=radio] { margin-top: 3px; accent-color: var(--azul); width: 16px; height: 16px; flex-shrink: 0; }
+    .asa-option.selected { border-color: var(--azul); background: var(--azul-bg); }
+    .asa-option .asa-label { font-weight: 700; color: var(--azul); font-size: .92rem; }
+    .asa-option .asa-desc  { font-size: .8rem; color: var(--gris); margin-top: 3px; line-height: 1.4; }
+    .asa-option .asa-ej    { font-size: .75rem; color: #888; font-style: italic; margin-top: 4px; line-height: 1.3; }
+
+    /* ── GRADO QUIRÚRGICO ── */
+    .grado-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .grado-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 2px solid var(--borde);
+      border-radius: var(--radio);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .grado-option:hover   { border-color: var(--azul-claro); background: var(--azul-bg); }
+    .grado-option.selected{ border-color: var(--azul); background: var(--azul-bg); }
+    .grado-option input[type=radio] { margin-top: 3px; accent-color: var(--azul); width:16px; height:16px; flex-shrink:0; }
+
+    /* ── SCORE RESULTADO ── */
+    .score-result {
+      background: linear-gradient(135deg, var(--azul) 0%, var(--azul-claro) 100%);
+      color: #fff;
+      border-radius: var(--radio);
+      padding: 18px 22px;
+      margin-top: 10px;
+    }
+    .score-result .score-val { font-size: 2.2rem; font-weight: 800; }
+    .score-result .score-label { font-size: .85rem; opacity: .85; }
+
+    /* ── VÍA AÉREA ── */
+    .va-group { margin-bottom: 16px; }
+    .va-group-title {
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--gris);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 8px;
+    }
+    .va-options { display: flex; flex-direction: column; gap: 6px; }
+    .va-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1.5px solid var(--borde);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .85rem;
+      transition: all .2s;
+    }
+    .va-option:hover    { border-color: var(--azul-claro); background: var(--azul-bg); }
+    .va-option.selected { border-color: var(--azul); background: var(--azul-bg); }
+    .va-option.warn     { border-color: var(--amarillo); }
+    .va-option.warn.selected { border-color: var(--amarillo); background: var(--amarillo-bg); }
+    .va-option input[type=radio] { accent-color: var(--azul); width:15px; height:15px; flex-shrink:0; }
+    .warn-tag { font-size: .7rem; background: var(--amarillo); color: #fff; padding: 1px 6px; border-radius: 10px; font-weight: 700; }
+
+    /* ── RIESGO CV ── */
+    .escalon-card {
+      border: 1px solid var(--borde);
+      border-radius: var(--radio);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .escalon-header {
+      background: var(--azul-bg);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--azul);
+      font-size: .9rem;
+    }
+    .escalon-body { padding: 14px 16px; }
+    .check-list { display: flex; flex-direction: column; gap: 8px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: .85rem;
+      transition: background .2s;
+    }
+    .check-item:hover { background: var(--gris-bg); }
+    .check-item input[type=checkbox] { margin-top: 2px; accent-color: var(--rojo); width:15px; height:15px; flex-shrink:0; }
+    .check-item.checked { background: var(--rojo-bg); border-color: var(--rojo); }
+
+    /* ── LAB ── */
+    .lab-section-title {
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--azul-claro);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      border-bottom: 1px solid var(--azul-bg);
+      padding-bottom: 4px;
+      margin: 14px 0 10px;
+    }
+
+    /* ── MEDICACIÓN TABLE ── */
+    .med-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+    .med-table th { background: var(--azul-bg); color: var(--azul); padding: 8px; text-align: left; }
+    .med-table td { padding: 7px 8px; border-bottom: 1px solid var(--borde); }
+    .med-table select, .med-table input { width: 100%; padding: 5px 7px; border: 1px solid var(--borde); border-radius: 5px; font-size: .8rem; }
+
+    /* ── QUICK GUIDE TABLE ── */
+    .guide-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .guide-table th { background: var(--azul-bg); color: var(--azul); padding: 7px 9px; text-align: left; }
+    .guide-table td { padding: 7px 9px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+    .guide-table tr:hover td { background: var(--gris-bg); }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: .72rem; font-weight: 700; }
+    .tag.continuar  { background: var(--verde-bg);   color: var(--verde); }
+    .tag.considerar { background: var(--amarillo-bg); color: var(--amarillo); }
+    .tag.suspender  { background: var(--rojo-bg);    color: var(--rojo); }
+
+    /* ── PUENTE HBPM ── */
+    .hbpm-list { display: flex; flex-direction: column; gap: 6px; }
+    .hbpm-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      font-size: .84rem;
+      cursor: pointer;
+    }
+    .hbpm-item input[type=checkbox] { accent-color: var(--rojo); width:15px; height:15px; flex-shrink:0; }
+    .hbpm-item.checked { background: var(--rojo-bg); border-color: var(--rojo); }
+
+    /* ── CAPRINI ── */
+    .caprini-group { margin-bottom: 14px; }
+    .caprini-title {
+      font-size: .8rem;
+      font-weight: 700;
+      background: var(--azul-bg);
+      color: var(--azul);
+      padding: 6px 10px;
+      border-radius: 6px 6px 0 0;
+      border: 1px solid var(--borde);
+    }
+    .caprini-items {
+      border: 1px solid var(--borde);
+      border-top: none;
+      border-radius: 0 0 6px 6px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .caprini-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: .82rem;
+      cursor: pointer;
+      padding: 5px 6px;
+      border-radius: 5px;
+      transition: background .15s;
+    }
+    .caprini-item:hover { background: var(--gris-bg); }
+    .caprini-item.checked { background: var(--amarillo-bg); }
+    .caprini-item input[type=checkbox] { accent-color: var(--amarillo); width:14px; height:14px; flex-shrink:0; margin-top:2px; }
+
+    /* ── INFORME FINAL ── */
+    .informe-box {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: var(--radio);
+      padding: 24px;
+      font-size: .85rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      min-height: 200px;
+      color: #2c3e50;
+    }
+    .informe-header-print {
+      text-align: center;
+      border-bottom: 2px solid var(--azul);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    /* ── NAVIGATION BUTTONS ── */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid var(--borde);
+    }
+    .btn {
+      padding: 10px 24px;
+      border-radius: 7px;
+      border: none;
+      font-size: .88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-primary   { background: var(--azul); color: #fff; }
+    .btn-primary:hover { background: var(--azul-claro); }
+    .btn-secondary { background: var(--gris-bg); color: var(--gris); border: 1px solid var(--borde); }
+    .btn-secondary:hover { background: var(--borde); }
+    .btn-success   { background: var(--verde); color: #fff; }
+    .btn-success:hover { background: #1a7340; }
+    .btn-print     { background: var(--azul-bg); color: var(--azul); border: 1px solid var(--azul-claro); }
+    .btn-print:hover { background: var(--azul); color: #fff; }
+
+    /* ── COMPLICACIONES QUIRÚRGICAS ── */
+    .comp-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .comp-table th { background: var(--rojo-bg); color: var(--rojo); padding: 8px; text-align: left; }
+    .comp-table td { padding: 7px 8px; border-bottom: 1px solid var(--borde); }
+    .comp-table select, .comp-table input { width: 100%; padding: 5px 7px; border: 1px solid var(--borde); border-radius: 5px; font-size: .78rem; }
+
+    /* ── ANTECEDENTES PATOLÓGICOS ── */
+    .ap-grupo {
+      border: 1px solid var(--borde);
+      border-radius: var(--radio);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .ap-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: var(--gris-bg);
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .ap-header:hover { background: var(--azul-bg); }
+    .ap-grupo.activo .ap-header { background: var(--azul-bg); border-bottom: 1px solid var(--borde); }
+    .ap-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: .88rem;
+      color: #2c3e50;
+      user-select: none;
+    }
+    .ap-toggle input[type=checkbox] {
+      width: 17px; height: 17px;
+      accent-color: var(--azul);
+      flex-shrink: 0;
+    }
+    .ap-nombre { pointer-events: none; }
+    .ap-chevron {
+      font-size: .75rem;
+      color: var(--gris);
+      transition: transform .2s;
+      pointer-events: none;
+    }
+    .ap-grupo.activo .ap-chevron { transform: rotate(90deg); }
+    .ap-body { padding: 14px 16px; background: #fff; }
+    .ap-opciones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .ap-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .83rem;
+      cursor: pointer;
+      padding: 5px 6px;
+      border-radius: 5px;
+      transition: background .12s;
+    }
+    .ap-item:hover { background: var(--gris-bg); }
+    .ap-item input[type=checkbox] { width:14px; height:14px; accent-color: var(--azul); flex-shrink:0; }
+
+    @media (max-width: 500px) {
+      .ap-opciones { grid-template-columns: 1fr; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .form-grid.cols-2, .form-grid.cols-3 { grid-template-columns: 1fr; }
+      .caprini-items { grid-template-columns: 1fr; }
+      .stepper { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; padding: 10px 12px; }
+      .step-btn { font-size: .72rem; padding: 5px 10px; }
+    }
+
+    /* ── PRINT ── */
+    /* ── INFORME IMPRESO A4 — 2 CARILLAS ── */
+    @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      @page { size: A4; margin: 8mm 10mm; }
+      body, html { margin: 0; padding: 0; background: #fff; }
+      .stepper, .nav-buttons, .site-header,
+      .main > .step-section:not(#step-7) { display: none !important; }
+      #step-7 { display: block !important; }
+      .main { max-width: 100%; margin: 0; padding: 0; }
+      #print-informe { box-shadow: none !important; width: 100% !important;
+                       padding: 0 !important; margin: 0 !important; }
+      #informe-screen-btns { display: none !important; }
+      .card, .section-title, .section-subtitle { display: none !important; }
+      .inf-pagina { page-break-after: always; }
+      .inf-pagina:last-child { page-break-after: avoid; }
+    }
+
+    /* Preview pantalla */
+    #informe-screen-btns { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    #print-informe {
+      width: 194mm;
+      margin: 0 auto;
+      background: #fff;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 7.5pt;
+      color: #1a1a2e;
+      box-shadow: 0 4px 24px rgba(0,0,0,.12);
+      box-sizing: border-box;
+    }
+    #step-7 #print-informe { display: block; }
+
+    /* Cada carilla */
+    .inf-pagina {
+      width: 194mm;
+      min-height: 277mm;
+      padding: 8mm 10mm;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Separador entre páginas en pantalla */
+    .inf-pagina + .inf-pagina {
+      border-top: 3px dashed #aaa;
+      margin-top: 12px;
+    }
+
+    /* HEADER */
+    .inf-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 2px solid #1a5276;
+      padding-bottom: 3px;
+      margin-bottom: 5px;
+    }
+    .inf-header-left h1 { font-size: 10pt; font-weight: 800; color: #1a5276; margin: 0 0 1px 0; }
+    .inf-header-left p  { font-size: 6.5pt; color: #666; margin: 0; }
+    .inf-header-right   { text-align: right; font-size: 6.5pt; color: #444; line-height: 1.5; }
+    .inf-header-right strong { color: #1a5276; }
+    .inf-header-mini {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #eaf4fb;
+      border-radius: 3px;
+      padding: 2px 6px;
+      margin-bottom: 5px;
+      font-size: 6.5pt;
+      color: #1a5276;
+      font-weight: 600;
+    }
+
+    /* BLOQUES */
+    .inf-body { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 5px; flex: 1; }
+    .inf-full { grid-column: 1 / -1; }
+    .inf-block {
+      background: #f8fafc;
+      border: 1px solid #d5d8dc;
+      border-radius: 3px;
+      padding: 4px 6px;
+      break-inside: avoid;
+    }
+    .inf-block-title {
+      font-size: 6pt;
+      font-weight: 800;
+      color: #1a5276;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      border-bottom: 1px solid #d5d8dc;
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+    }
+    .inf-row { display: flex; gap: 3px; margin-bottom: 1.5px; flex-wrap: wrap; line-height: 1.3; align-items: baseline; }
+    .inf-label { font-weight: 700; color: #333; font-size: 6.8pt; white-space: nowrap; }
+    .inf-val   { color: #1a1a2e; font-size: 6.8pt; }
+
+    .inf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; }
+    .inf-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px 6px; }
+    .inf-grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1px 5px; }
+
+    .inf-badge { display: inline-block; padding: 0 6px; border-radius: 6px; font-size: 6.5pt; font-weight: 700; }
+    .inf-badge.asa      { background: #eaf4fb; color: #1a5276; border: 1px solid #aed6f1; }
+    .inf-badge.verde    { background: #eafaf1; color: #1e8449; border: 1px solid #a9dfbf; }
+    .inf-badge.rojo     { background: #fdedec; color: #c0392b; border: 1px solid #f1948a; }
+    .inf-badge.amarillo { background: #fef9e7; color: #9a7d0a; border: 1px solid #f9e79f; }
+
+    .inf-score-box {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #eaf4fb; border: 1px solid #aed6f1;
+      border-radius: 3px; padding: 0 5px; font-size: 6.8pt;
+    }
+    .inf-score-num { font-size: 11pt; font-weight: 800; color: #1a5276; line-height: 1.1; }
+
+    /* FIRMA RECUADRADA */
+    .inf-footer { margin-top: auto; padding-top: 6px; border-top: 1.5px solid #1a5276; }
+    .inf-firma-recuadro {
+      display: inline-block;
+      width: 80mm;
+      height: 22mm;
+      border: 1.5px solid #1a5276;
+      border-radius: 4px;
+      padding: 4px 8px;
+      position: relative;
+      box-sizing: border-box;
+    }
+    .inf-firma-titulo {
+      font-size: 6pt;
+      font-weight: 700;
+      color: #1a5276;
+      text-transform: uppercase;
+      letter-spacing: .3px;
+    }
+    .inf-firma-nombre {
+      font-size: 7pt;
+      color: #1a5276;
+      font-weight: 600;
+      margin-top: 1px;
+    }
+    .inf-firma-linea {
+      position: absolute;
+      bottom: 7mm;
+      left: 8px;
+      right: 8px;
+      border-bottom: 1px solid #555;
+    }
+    .inf-pag-num {
+      font-size: 6pt;
+      color: #888;
+      text-align: right;
+      margin-top: 3px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>🏥 Consultorio de Medicina Perioperatoria</h1>
+  <p>Asociación Sanjuanina de Anestesia, Analgesia y Reanimación</p>
+</header>
+
+<nav class="stepper" id="stepper">
+  <button class="step-btn active" onclick="goTo(0)">1 Paciente</button>
+  <button class="step-btn" onclick="goTo(1)">2 Medicación</button>
+  <button class="step-btn" onclick="goTo(2)">3 Riesgo CV</button>
+  <button class="step-btn" onclick="goTo(3)">4 ASA</button>
+  <button class="step-btn" onclick="goTo(4)">5 Laboratorio</button>
+  <button class="step-btn" onclick="goTo(5)">6 Examen Físico</button>
+  <button class="step-btn" onclick="goTo(6)">7 Interconsultas</button>
+  <button class="step-btn" onclick="goTo(7)">8 Informe Final</button>
+</nav>
+
+<main class="main">
+
+  <!-- ═══════════════════════════════════════════
+       PASO 1 — DATOS DEL PACIENTE
+  ═══════════════════════════════════════════ -->
+  <section class="step-section active" id="step-0">
+    <div class="section-title">Datos del Paciente</div>
+    <div class="section-subtitle">Información general e identificación</div>
+
+    <!-- IDENTIFICACIÓN -->
+    <div class="card">
+      <div class="card-title"><span class="icon">👤</span> Identificación</div>
+      <div class="form-grid">
+        <div class="field" style="grid-column: span 2">
+          <label>Apellido y nombre</label>
+          <input type="text" id="p-nombre" placeholder="Apellido, Nombre">
+        </div>
+        <div class="field">
+          <label>DNI / Historia clínica</label>
+          <input type="text" id="p-dni">
+        </div>
+        <div class="field">
+          <label>Fecha de nacimiento</label>
+          <input type="date" id="p-fnac" onchange="calcEdad()">
+        </div>
+        <div class="field">
+          <label>Edad (años)</label>
+          <div class="readonly-val" id="p-edad">—</div>
+        </div>
+        <div class="field">
+          <label>Sexo</label>
+          <select id="p-sexo">
+            <option value="">—</option>
+            <option>Masculino</option>
+            <option>Femenino</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Peso (kg)</label>
+          <input type="number" id="p-peso" min="1" max="300" onchange="calcIMC()">
+        </div>
+        <div class="field">
+          <label>Talla (cm)</label>
+          <input type="number" id="p-talla" min="50" max="250" onchange="calcIMC()">
+        </div>
+        <div class="field">
+          <label>IMC calculado</label>
+          <div class="readonly-val" id="p-imc">—</div>
+        </div>
+        <div class="field">
+          <label>Clasificación IMC</label>
+          <div class="readonly-val" id="p-imc-cat">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÉDICO EVALUADOR -->
+    <div class="card">
+      <div class="card-title"><span class="icon">👨‍⚕️</span> Médico Evaluador</div>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>Médico evaluador</label>
+          <input type="text" id="p-medico">
+        </div>
+        <div class="field">
+          <label>Fecha de evaluación</label>
+          <input type="date" id="p-fecha">
+        </div>
+      </div>
+    </div>
+
+    <!-- COBERTURA MÉDICA -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🏥</span> Cobertura Médica</div>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>Obra Social / Prepaga / ART</label>
+          <input type="text" id="p-os">
+        </div>
+        <div class="field">
+          <label>N° de afiliado</label>
+          <input type="text" id="p-afil">
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERGIAS -->
+    <div class="card">
+      <div class="card-title"><span class="icon">⚠️</span> Alergias e Hipersensibilidades</div>
+      <div class="info-box">
+        <strong>Registre todas las alergias conocidas.</strong> Información crítica para la seguridad anestésica.<br>
+        <strong>⚠ Alérgenos de relevancia anestésica crítica:</strong> Látex · Huevo/Soya (propofol) · Penicilina/Betalactámicos · Opioides/Morfina · Contraste iodado · Relajantes musculares · Gelatinas/Coloides · Clorhexidina
+      </div>
+      <div class="narsa-row">
+        <input type="checkbox" id="narsa" onchange="toggleNarsa()">
+        <label for="narsa">✓ Sin alergias conocidas (NARSA)</label>
+      </div>
+      <div id="alergias-container">
+        <div class="table-scroll">
+          <table class="custom-table" id="alergias-table">
+            <thead>
+              <tr>
+                <th>Categoría</th>
+                <th>Sustancia específica</th>
+                <th>Reacción observada</th>
+                <th>Severidad</th>
+                <th>Documentada</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="alergias-tbody"></tbody>
+          </table>
+        </div>
+        <button class="btn-add" onclick="addAlergia()">+ Agregar alergia</button>
+      </div>
+    </div>
+
+    <!-- DIAGNÓSTICO Y CIRUGÍA -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🔬</span> Diagnóstico y Cirugía Propuesta</div>
+      <div class="form-grid">
+        <div class="field" style="grid-column:span 2">
+          <label>Diagnóstico / Indicación quirúrgica</label>
+          <input type="text" id="p-diag">
+        </div>
+        <div class="field" style="grid-column:span 2">
+          <label>Cirugía propuesta</label>
+          <input type="text" id="p-cirugia">
+        </div>
+        <div class="field">
+          <label>Especialidad quirúrgica</label>
+          <select id="p-espec">
+            <option value="">—</option>
+            <option>Cirugía General y Digestiva</option>
+            <option>Ortopedia y Traumatología</option>
+            <option>Ginecología</option>
+            <option>Urología</option>
+            <option>Cirugía Vascular</option>
+            <option>Cirugía Cardíaca</option>
+            <option>Cirugía Torácica</option>
+            <option>ORL</option>
+            <option>Oftalmología</option>
+            <option>Neurocirugía</option>
+            <option>Maxilofacial</option>
+            <option>Cirugía Pediátrica</option>
+            <option>Otra</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Urgencia</label>
+          <select id="p-urgencia">
+            <option>Electiva</option>
+            <option>Tiempo-sensible (1-6 sem.)</option>
+            <option>Urgente (6-24 hs)</option>
+            <option>Emergencia (&lt;6 hs)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Cirujano</label>
+          <input type="text" id="p-cirujano" placeholder="Dr./Dra.">
+        </div>
+      </div>
+    </div>
+
+    <!-- GRADO QUIRÚRGICO -->
+    <div class="card">
+      <div class="card-title"><span class="icon">⚔️</span> Grado de Complejidad Quirúrgica</div>
+      <div class="grado-grid">
+        <label class="grado-option" onclick="selectGrado(this,'Grado 1')">
+          <input type="radio" name="grado" value="Grado 1">
+          <div>
+            <div style="font-weight:700;color:var(--verde)">Grado 1 — Procedimientos menores / ambulatorios</div>
+            <div style="font-size:.8rem;color:var(--gris);margin-top:3px">Escasa agresividad, sangrado esperado &lt;100 ml, alta el mismo día.</div>
+            <div style="font-size:.75rem;color:#888;font-style:italic;margin-top:3px">Ej: Fisurectomía · Herniorrafia inguinal · Cirugía de cataratas · Artroscopia diagnóstica · Amígdalas/adenoides</div>
+          </div>
+        </label>
+        <label class="grado-option" onclick="selectGrado(this,'Grado 2')">
+          <input type="radio" name="grado" value="Grado 2">
+          <div>
+            <div style="font-weight:700;color:var(--amarillo)">Grado 2 — Procedimientos medianos / internación breve</div>
+            <div style="font-size:.8rem;color:var(--gris);margin-top:3px">Sangrado moderado (100-400 ml), anestesia general o regional, internación 24-48 hs.</div>
+            <div style="font-size:.75rem;color:#888;font-style:italic;margin-top:3px">Ej: Apendicectomía · Colecistectomía laparoscópica · Tiroidectomía · Histerectomía · RTUP</div>
+          </div>
+        </label>
+        <label class="grado-option" onclick="selectGrado(this,'Grado 3')">
+          <input type="radio" name="grado" value="Grado 3">
+          <div>
+            <div style="font-weight:700;color:var(--rojo)">Grado 3 — Procedimientos mayores / alta complejidad</div>
+            <div style="font-size:.8rem;color:var(--gris);margin-top:3px">Pérdida Hb esperada &gt;4 g/dl, posibilidad de transfusión, internación &gt;48 hs.</div>
+            <div style="font-size:.75rem;color:#888;font-style:italic;margin-top:3px">Ej: Hemicolectomía · Gastrectomía · Prostatectomía radical · Artroplastia total cadera/rodilla · Lobectomía pulmonar</div>
+          </div>
+        </label>
+        <label class="grado-option" onclick="selectGrado(this,'Grado 4')">
+          <input type="radio" name="grado" value="Grado 4">
+          <div>
+            <div style="font-weight:700;color:#6c1f1f">Grado 4 — Procedimientos muy relevantes / máxima complejidad</div>
+            <div style="font-size:.8rem;color:var(--gris);margin-top:3px">UCI postoperatoria planificada, caída Hb &gt;5 g/dl, CEC posible.</div>
+            <div style="font-size:.75rem;color:#888;font-style:italic;margin-top:3px">Ej: Whipple · Hepatectomía mayor · Bypass coronario · Recambio valvular · Esofaguectomía · Exenteración pelviana</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- ANTECEDENTES QUIRÚRGICOS -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🔪</span> Antecedentes Quirúrgicos Previos</div>
+      <div class="narsa-row" style="color:var(--gris)">
+        <input type="checkbox" id="sin-cir" onchange="toggleSinCir()">
+        <label for="sin-cir">✓ Ninguno</label>
+      </div>
+      <div id="cir-container">
+        <div class="table-scroll">
+          <table class="custom-table" id="cir-table">
+            <thead><tr><th>Año</th><th>Procedimiento</th><th>Anestesia</th><th></th></tr></thead>
+            <tbody id="cir-tbody"></tbody>
+          </table>
+        </div>
+        <button class="btn-add" onclick="addCirugia()">+ Agregar cirugía</button>
+      </div>
+    </div>
+
+    <!-- COMPLICACIONES PREVIAS -->
+    <div class="card">
+      <div class="card-title"><span class="icon">⚠️</span> Antecedentes de Complicaciones Anestésicas o Quirúrgicas Previas</div>
+      <div class="narsa-row" style="color:var(--gris)">
+        <input type="checkbox" id="sin-comp" onchange="toggleSinComp()">
+        <label for="sin-comp">✓ Ninguno</label>
+      </div>
+      <div id="comp-container">
+        <div class="table-scroll">
+          <table class="comp-table" id="comp-table">
+            <thead><tr><th>Año</th><th>Tipo</th><th>Detalle</th><th>UCI/RTI</th><th>Resuelto</th><th></th></tr></thead>
+            <tbody id="comp-tbody"></tbody>
+          </table>
+        </div>
+        <button class="btn-add" onclick="addComplicacion()">+ Agregar complicación</button>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <span></span>
+      <button class="btn btn-primary" onclick="goTo(1)">Continuar →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PASO 2 — MEDICACIÓN
+  ═══════════════════════════════════════════ -->
+  <section class="step-section" id="step-1">
+    <div class="section-title">Medicación Habitual y Manejo Perioperatorio</div>
+    <div class="section-subtitle">Revisión de medicamentos y conducta perioperatoria</div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">💊</span> Medicamentos actuales</div>
+      <div class="table-scroll">
+        <table class="med-table" id="med-table">
+          <thead>
+            <tr>
+              <th>Medicamento</th>
+              <th>Dosis</th>
+              <th>Indicación</th>
+              <th>Manejo</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="med-tbody"></tbody>
+        </table>
+      </div>
+      <button class="btn-add" onclick="addMed()">+ Agregar medicamento</button>
+    </div>
+
+    <!-- GUÍA RÁPIDA -->
+    <div class="card">
+      <div class="card-title"><span class="icon">⚠️</span> Guía rápida de manejo perioperatorio</div>
+      <div class="info-box azul">Basado en guías ASA, AHA/ACC y ASRA.</div>
+      <div class="table-scroll">
+        <table class="guide-table">
+          <thead><tr><th>Medicamento</th><th>Recomendación</th><th>Detalle</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Beta bloqueantes</strong></td><td><span class="tag continuar">✅ CONTINUAR</span></td><td>Suspensión brusca causa isquemia. Mantener hasta el día de la cirugía.</td></tr>
+            <tr><td><strong>Estatinas</strong></td><td><span class="tag continuar">✅ CONTINUAR</span></td><td>Reducen riesgo CV perioperatorio.</td></tr>
+            <tr><td><strong>Antidepresivos/Ansiolíticos</strong></td><td><span class="tag continuar">✅ CONTINUAR</span></td><td>No suspender. Ajustar plan anestésico (IMAOs).</td></tr>
+            <tr><td><strong>Antiepilépticos</strong></td><td><span class="tag continuar">✅ CONTINUAR</span></td><td>Riesgo de convulsiones si se suspenden.</td></tr>
+            <tr><td><strong>Corticoides</strong></td><td><span class="tag continuar">✅ CONTINUAR + cobertura</span></td><td>Evaluar cobertura de estrés quirúrgico con hidrocortisona.</td></tr>
+            <tr><td><strong>AAS (prevención 2°)</strong></td><td><span class="tag continuar">✅ CONTINUAR</span></td><td>Mantener en stent, ACV, IAM. Suspender solo en neurocirugía.</td></tr>
+            <tr><td><strong>IECA / ARA-II</strong></td><td><span class="tag considerar">⚠ CONSIDERAR suspensión</span></td><td>Suspender 12-24 hs antes en procedimientos prolongados.</td></tr>
+            <tr><td><strong>Furosemida</strong></td><td><span class="tag considerar">⚠ SUSPENDER el día</span></td><td>Tiazidas pueden continuarse.</td></tr>
+            <tr><td><strong>AAS (prevención 1°)</strong></td><td><span class="tag suspender">🛑 SUSPENDER 5-7 días</span></td><td>Sin historia de stent / ACV / IAM.</td></tr>
+            <tr><td><strong>Metformina</strong></td><td><span class="tag suspender">🛑 SUSPENDER el día</span></td><td>No necesario posponer si función renal normal.</td></tr>
+            <tr><td><strong>Hipoglucemiantes orales</strong></td><td><span class="tag suspender">🛑 SUSPENDER el día</span></td><td>Todos los antidiabéticos orales.</td></tr>
+            <tr><td><strong>Clopidogrel</strong></td><td><span class="tag suspender">🛑 SUSPENDER 7 días</span></td><td>Excepto stent medicado &lt;6 meses o bare metal &lt;1 mes.</td></tr>
+            <tr><td><strong>Warfarina</strong></td><td><span class="tag suspender">🛑 SUSPENDER 5 días</span></td><td>Controlar RIN el día de la cirugía.</td></tr>
+            <tr><td><strong>HBPM terapéutica</strong></td><td><span class="tag suspender">🛑 SUSPENDER 24 hs</span></td><td>Profiláctica: 12 hs. Reiniciar 12-24 hs postop si hemostasia OK.</td></tr>
+            <tr><td><strong>Dabigatran / Rivaroxaban</strong></td><td><span class="tag suspender">🛑 SUSPENDER 3-5 días</span></td><td>Dabigatran: 4-5 días (6 días si IR). Rivaroxaban: 3-5 días.</td></tr>
+            <tr><td><strong>Sildenafil y similares</strong></td><td><span class="tag suspender">🛑 SUSPENDER 24 hs</span></td><td>Hipotensión grave con nitratos.</td></tr>
+            <tr><td><strong>Insulina NPH (DM tipo I)</strong></td><td><span class="tag considerar">⚠ REDUCIR a 1/3</span></td><td>Mañana de cirugía: 1/3 de la dosis habitual.</td></tr>
+            <tr><td><strong>Insulina NPH (DM tipo II)</strong></td><td><span class="tag considerar">⚠ REDUCIR 50%</span></td><td>Mitad de la dosis habitual de NPH.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANTECEDENTES PATOLÓGICOS -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🩺</span> Antecedentes Patológicos</div>
+      <div class="info-box azul">Seleccione las categorías presentes y detalle cada una.</div>
+
+      <!-- METABÓLICAS -->
+      <div class="ap-grupo" id="ap-metabolicas-grupo">
+        <div class="ap-header" onclick="toggleAP('metabolicas')">
+          <label class="ap-toggle">
+            <input type="checkbox" id="ap-metabolicas-cb" onchange="toggleAP('metabolicas')">
+            <span class="ap-nombre">⚗️ Metabólicas</span>
+          </label>
+          <span class="ap-chevron" id="ap-metabolicas-chev">▶</span>
+        </div>
+        <div class="ap-body" id="ap-metabolicas-body" style="display:none">
+          <div class="ap-opciones">
+            <label class="ap-item"><input type="checkbox"> Diabetes Mellitus tipo 1</label>
+            <label class="ap-item"><input type="checkbox"> Diabetes Mellitus tipo 2</label>
+            <label class="ap-item"><input type="checkbox"> Obesidad</label>
+            <label class="ap-item"><input type="checkbox"> Dislipemia</label>
+            <label class="ap-item"><input type="checkbox"> Hipotiroidismo</label>
+            <label class="ap-item"><input type="checkbox"> Hipertiroidismo</label>
+            <label class="ap-item"><input type="checkbox"> Hiperuricemia / Gota</label>
+            <label class="ap-item"><input type="checkbox"> Síndrome metabólico</label>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Detalle / observaciones</label>
+            <textarea id="ap-metabolicas-txt" placeholder="HbA1c, tratamiento, control metabólico..." style="min-height:55px"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARDIOVASCULARES -->
+      <div class="ap-grupo" id="ap-cardiovasculares-grupo">
+        <div class="ap-header" onclick="toggleAP('cardiovasculares')">
+          <label class="ap-toggle">
+            <input type="checkbox" id="ap-cardiovasculares-cb" onchange="toggleAP('cardiovasculares')">
+            <span class="ap-nombre">❤️ Cardiovasculares</span>
+          </label>
+          <span class="ap-chevron" id="ap-cardiovasculares-chev">▶</span>
+        </div>
+        <div class="ap-body" id="ap-cardiovasculares-body" style="display:none">
+          <div class="ap-opciones">
+            <label class="ap-item"><input type="checkbox"> Hipertensión arterial</label>
+            <label class="ap-item"><input type="checkbox"> Cardiopatía isquémica (IAM / angina)</label>
+            <label class="ap-item"><input type="checkbox"> Insuficiencia cardíaca</label>
+            <label class="ap-item"><input type="checkbox"> Fibrilación / Flutter auricular</label>
+            <label class="ap-item"><input type="checkbox"> Valvulopatía</label>
+            <label class="ap-item"><input type="checkbox"> Marcapasos / DAI</label>
+            <label class="ap-item"><input type="checkbox"> Enfermedad vascular periférica</label>
+            <label class="ap-item"><input type="checkbox"> ACV / AIT</label>
+            <label class="ap-item"><input type="checkbox"> TEP / TVP</label>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Detalle / observaciones</label>
+            <textarea id="ap-cardiovasculares-txt" placeholder="Tipo de valvulopatía, FEVI, NYHA, stent, anticoagulación..." style="min-height:55px"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESPIRATORIAS -->
+      <div class="ap-grupo" id="ap-respiratorias-grupo">
+        <div class="ap-header" onclick="toggleAP('respiratorias')">
+          <label class="ap-toggle">
+            <input type="checkbox" id="ap-respiratorias-cb" onchange="toggleAP('respiratorias')">
+            <span class="ap-nombre">🫁 Respiratorias</span>
+          </label>
+          <span class="ap-chevron" id="ap-respiratorias-chev">▶</span>
+        </div>
+        <div class="ap-body" id="ap-respiratorias-body" style="display:none">
+          <div class="ap-opciones">
+            <label class="ap-item"><input type="checkbox"> EPOC</label>
+            <label class="ap-item"><input type="checkbox"> Asma bronquial</label>
+            <label class="ap-item"><input type="checkbox"> SAOS (apnea del sueño)</label>
+            <label class="ap-item"><input type="checkbox"> Fibrosis pulmonar</label>
+            <label class="ap-item"><input type="checkbox"> Hipertensión pulmonar</label>
+            <label class="ap-item"><input type="checkbox"> Tabaquismo activo</label>
+            <label class="ap-item"><input type="checkbox"> Ex-tabaquista</label>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Detalle / observaciones</label>
+            <textarea id="ap-respiratorias-txt" placeholder="FEV1, CPAP, paquetes/año, broncodilatadores..." style="min-height:55px"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- OSTEOARTROMUSCULARES -->
+      <div class="ap-grupo" id="ap-osteo-grupo">
+        <div class="ap-header" onclick="toggleAP('osteo')">
+          <label class="ap-toggle">
+            <input type="checkbox" id="ap-osteo-cb" onchange="toggleAP('osteo')">
+            <span class="ap-nombre">🦴 Osteoartromusculares</span>
+          </label>
+          <span class="ap-chevron" id="ap-osteo-chev">▶</span>
+        </div>
+        <div class="ap-body" id="ap-osteo-body" style="display:none">
+          <div class="ap-opciones">
+            <label class="ap-item"><input type="checkbox"> Artritis reumatoidea</label>
+            <label class="ap-item"><input type="checkbox"> Osteoartritis / Artrosis</label>
+            <label class="ap-item"><input type="checkbox"> Osteoporosis</label>
+            <label class="ap-item"><input type="checkbox"> Espondilitis anquilosante</label>
+            <label class="ap-item"><input type="checkbox"> Lupus eritematoso sistémico</label>
+            <label class="ap-item"><input type="checkbox"> Miopatías</label>
+            <label class="ap-item"><input type="checkbox"> Columna: hernia / estenosis / cirugía previa</label>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Detalle / observaciones</label>
+            <textarea id="ap-osteo-txt" placeholder="Articulaciones afectadas, limitación cervical, corticoides..." style="min-height:55px"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- NEUROLÓGICAS -->
+      <div class="ap-grupo" id="ap-neurologicas-grupo">
+        <div class="ap-header" onclick="toggleAP('neurologicas')">
+          <label class="ap-toggle">
+            <input type="checkbox" id="ap-neurologicas-cb" onchange="toggleAP('neurologicas')">
+            <span class="ap-nombre">🧠 Neurológicas</span>
+          </label>
+          <span class="ap-chevron" id="ap-neurologicas-chev">▶</span>
+        </div>
+        <div class="ap-body" id="ap-neurologicas-body" style="display:none">
+          <div class="ap-opciones">
+            <label class="ap-item"><input type="checkbox"> Epilepsia</label>
+            <label class="ap-item"><input type="checkbox"> Enfermedad de Parkinson</label>
+            <label class="ap-item"><input type="checkbox"> Esclerosis múltiple</label>
+            <label class="ap-item"><input type="checkbox"> Deterioro cognitivo / Demencia</label>
+            <label class="ap-item"><input type="checkbox"> Miastenia gravis</label>
+            <label class="ap-item"><input type="checkbox"> Neuropatía periférica</label>
+            <label class="ap-item"><input type="checkbox"> Trastorno psiquiátrico (depresión, esquizofrenia)</label>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Detalle / observaciones</label>
+            <textarea id="ap-neurologicas-txt" placeholder="Tipo de epilepsia, medicación, nivel funcional..." style="min-height:55px"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- UROLÓGICAS -->
+      <div class="ap-grupo" id="ap-urologicas-grupo">
+        <div class="ap-header" onclick="toggleAP('urologicas')">
+          <label class="ap-toggle">
+            <input type="checkbox" id="ap-urologicas-cb" onchange="toggleAP('urologicas')">
+            <span class="ap-nombre">🫘 Urológicas</span>
+          </label>
+          <span class="ap-chevron" id="ap-urologicas-chev">▶</span>
+        </div>
+        <div class="ap-body" id="ap-urologicas-body" style="display:none">
+          <div class="ap-opciones">
+            <label class="ap-item"><input type="checkbox"> Insuficiencia renal crónica</label>
+            <label class="ap-item"><input type="checkbox"> En hemodiálisis</label>
+            <label class="ap-item"><input type="checkbox"> En diálisis peritoneal</label>
+            <label class="ap-item"><input type="checkbox"> Trasplante renal</label>
+            <label class="ap-item"><input type="checkbox"> Litiasis renal</label>
+            <label class="ap-item"><input type="checkbox"> HBP / patología prostática</label>
+            <label class="ap-item"><input type="checkbox"> Incontinencia urinaria</label>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Detalle / observaciones</label>
+            <textarea id="ap-urologicas-txt" placeholder="Creatinina basal, TFG, frecuencia de diálisis..." style="min-height:55px"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- OTRAS -->
+      <div class="ap-grupo" id="ap-otras-grupo">
+        <div class="ap-header" onclick="toggleAP('otras')">
+          <label class="ap-toggle">
+            <input type="checkbox" id="ap-otras-cb" onchange="toggleAP('otras')">
+            <span class="ap-nombre">📋 Otras</span>
+          </label>
+          <span class="ap-chevron" id="ap-otras-chev">▶</span>
+        </div>
+        <div class="ap-body" id="ap-otras-body" style="display:none">
+          <div class="ap-opciones">
+            <label class="ap-item"><input type="checkbox"> Hepatopatía / Cirrosis</label>
+            <label class="ap-item"><input type="checkbox"> Enfermedad inflamatoria intestinal</label>
+            <label class="ap-item"><input type="checkbox"> Coagulopatía / Hemofilia</label>
+            <label class="ap-item"><input type="checkbox"> Neoplasia activa / en tratamiento</label>
+            <label class="ap-item"><input type="checkbox"> Inmunosupresión</label>
+            <label class="ap-item"><input type="checkbox"> VIH / SIDA</label>
+            <label class="ap-item"><input type="checkbox"> Embarazo</label>
+          </div>
+          <div class="field" style="margin-top:8px">
+            <label>Detalle / observaciones</label>
+            <textarea id="ap-otras-txt" placeholder="Especificar..." style="min-height:55px"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PUENTE HBPM -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🩸</span> Puente con HBPM</div>
+      <div class="info-box rojo">Indicado en pacientes con anticoagulación crónica de <strong>ALTO RIESGO</strong> trombótico:</div>
+      <div class="hbpm-list">
+        <label class="hbpm-item" onclick="toggleHBPM(this)"><input type="checkbox">Válvula mecánica en posición mitral o aórtica tipo bola/disco</label>
+        <label class="hbpm-item" onclick="toggleHBPM(this)"><input type="checkbox">ACV o AIT en los últimos 3-6 meses</label>
+        <label class="hbpm-item" onclick="toggleHBPM(this)"><input type="checkbox">Fibrilación auricular con CHAD score ≥5</label>
+        <label class="hbpm-item" onclick="toggleHBPM(this)"><input type="checkbox">TEV reciente (últimos 3 meses)</label>
+        <label class="hbpm-item" onclick="toggleHBPM(this)"><input type="checkbox">Trombofilia severa</label>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goTo(0)">← Atrás</button>
+      <button class="btn btn-primary" onclick="goTo(2)">Continuar →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PASO 3 — RIESGO CARDIOVASCULAR
+  ═══════════════════════════════════════════ -->
+  <section class="step-section" id="step-2">
+    <div class="section-title">Evaluación de Riesgo Cardiovascular</div>
+    <div class="section-subtitle">Protocolo AHA/ACC 2014</div>
+
+    <!-- ESCALÓN 1 -->
+    <div class="escalon-card">
+      <div class="escalon-header">❤️ Escalón 1 — Urgencia de la cirugía</div>
+      <div class="escalon-body">
+        <div class="field">
+          <label>Carácter de la cirugía</label>
+          <select id="cv-urgencia">
+            <option value="electiva">Electiva</option>
+            <option value="urgente">Urgente / Emergencia</option>
+          </select>
+        </div>
+        <div class="info-box" style="margin-top:12px">Si la cirugía es urgente o emergencia → proceder sin evaluación adicional. Optimizar intraoperatorio.</div>
+      </div>
+    </div>
+
+    <!-- ESCALÓN 2 -->
+    <div class="escalon-card">
+      <div class="escalon-header">❤️ Escalón 2 — Condición cardíaca activa</div>
+      <div class="escalon-body">
+        <div class="info-box rojo">Si alguna condición está presente → <strong>posponer cirugía electiva</strong> e interconsultar cardiología.</div>
+        <div class="check-list" id="cv-activa-list">
+          <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox">SCA: angina inestable o severa, IAM reciente (&lt;3 meses)</label>
+          <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox">IC descompensada: NYHA IV, IC de novo</label>
+          <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox">Arritmia significativa: BAV Mobitz II o 3°, TV sintomática, FA RV no controlada</label>
+          <label class="check-item" onclick="toggleCheck(this)"><input type="checkbox">Valvulopatía grave: EAo severa o EM severa sintomática</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESCALÓN 3 -->
+    <div class="escalon-card">
+      <div class="escalon-header">❤️ Escalón 3 — Riesgo inherente a la cirugía</div>
+      <div class="escalon-body">
+        <div class="field">
+          <label>Tipo de cirugía según riesgo cardiovascular</label>
+          <select id="cv-riesgo-cir">
+            <option value="">—</option>
+            <option value="bajo">Bajo riesgo (&lt;1%): oftalmológica, ORL, endoscopia, superficial, ambulatoria</option>
+            <option value="intermedio">Riesgo intermedio (1-5%): abdominal, ortopédica mayor, cabeza/cuello, próstata</option>
+            <option value="alto">Alto riesgo (&gt;5%): aórtica, vascular mayor, revascularización periférica</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- ESCALÓN 5 — RCRI -->
+    <div class="escalon-card">
+      <div class="escalon-header">❤️ Escalón 5 — RCRI (Lee)</div>
+      <div class="escalon-body">
+        <div class="check-list" id="rcri-list">
+          <label class="check-item" onclick="toggleCheck(this);calcRCRI()"><input type="checkbox" class="rcri-cb">Cirugía de alto riesgo (grado 2, 3 o 4)</label>
+          <label class="check-item" onclick="toggleCheck(this);calcRCRI()"><input type="checkbox" class="rcri-cb">Historia de ACV / AIT</label>
+          <label class="check-item" onclick="toggleCheck(this);calcRCRI()"><input type="checkbox" class="rcri-cb">Historia de cardiopatía isquémica</label>
+          <label class="check-item" onclick="toggleCheck(this);calcRCRI()"><input type="checkbox" class="rcri-cb">Diabetes mellitus que requiere insulina</label>
+          <label class="check-item" onclick="toggleCheck(this);calcRCRI()"><input type="checkbox" class="rcri-cb">Historia de insuficiencia cardíaca</label>
+          <label class="check-item" onclick="toggleCheck(this);calcRCRI()"><input type="checkbox" class="rcri-cb">Creatinina &gt;2 mg/dl</label>
+        </div>
+        <div id="rcri-result" style="margin-top:14px;padding:12px 16px;background:var(--azul-bg);border-radius:8px;border:1px solid var(--azul-claro)">
+          <strong>RCRI:</strong> <span id="rcri-val" style="font-size:1.4rem;font-weight:800;color:var(--azul)">0</span>
+          <span id="rcri-label" style="margin-left:10px;font-size:.85rem;color:var(--gris)">— Riesgo cardíaco mayor &lt;1%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STENT -->
+    <div class="card">
+      <div class="card-title"><span class="icon">💊</span> Stent coronario</div>
+      <div class="form-grid cols-2">
+        <div class="field">
+          <label>¿Tiene stent?</label>
+          <select id="cv-stent">
+            <option>No / No aplica</option>
+            <option>Angioplastia con balón</option>
+            <option>Stent convencional (bare metal)</option>
+            <option>Stent medicado (drug eluting)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tiempo desde procedimiento</label>
+          <select id="cv-stent-tiempo">
+            <option value="">—</option>
+            <option>&lt;14 días</option>
+            <option>14-30 días</option>
+            <option>30 días - 1 año</option>
+            <option>&gt;1 año</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goTo(1)">← Atrás</button>
+      <button class="btn btn-primary" onclick="goTo(3)">Continuar →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PASO 4 — ASA / GRADO QUIRÚRGICO
+  ═══════════════════════════════════════════ -->
+  <section class="step-section" id="step-3">
+    <div class="section-title">Clasificación ASA y Grado Quirúrgico</div>
+    <div class="section-subtitle">Determina el riesgo perioperatorio</div>
+
+    <!-- ASA -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🏥</span> Clasificación ASA</div>
+      <div class="asa-grid" id="asa-grid">
+        <label class="asa-option" onclick="selectASA(this,'ASA 1')">
+          <input type="radio" name="asa" value="ASA 1">
+          <div>
+            <div class="asa-label">ASA 1 — Paciente sano</div>
+            <div class="asa-desc">Sin alteración orgánica, fisiológica, bioquímica o psiquiátrica identificable fuera de la patología quirúrgica. IMC &lt;30.</div>
+            <div class="asa-ej">Ej: Cirugía de cataratas · Herniorrafia inguinal · Extracción de lipoma/quiste · Artroscopia diagnóstica</div>
+          </div>
+        </label>
+        <label class="asa-option" onclick="selectASA(this,'ASA 2')">
+          <input type="radio" name="asa" value="ASA 2">
+          <div>
+            <div class="asa-label">ASA 2 — Alteración sistémica leve, sin limitación funcional</div>
+            <div class="asa-desc">Enfermedad sistémica bien controlada, sin repercusión funcional.</div>
+            <div class="asa-ej">Ej: HTA controlada · DM tipo 2 (HbA1c &lt;7%) · Tabaquismo sin EPOC · Obesidad grado I · Asma leve controlada</div>
+          </div>
+        </label>
+        <label class="asa-option" onclick="selectASA(this,'ASA 3')">
+          <input type="radio" name="asa" value="ASA 3">
+          <div>
+            <div class="asa-label">ASA 3 — Enfermedad sistémica grave con limitación funcional</div>
+            <div class="asa-desc">Una o más enfermedades graves, sin amenaza directa a la vida.</div>
+            <div class="asa-ej">Ej: RCRI ≥2 · HTA grado 2 no controlada · EPOC moderado · ICC NYHA II-III · DM insulinodependiente · IRC en diálisis estable</div>
+          </div>
+        </label>
+        <label class="asa-option" onclick="selectASA(this,'ASA 4')">
+          <input type="radio" name="asa" value="ASA 4">
+          <div>
+            <div class="asa-label">ASA 4 — Enfermedad sistémica grave que amenaza la vida</div>
+            <div class="asa-desc">Enfermedades graves con amenaza constante para la vida.</div>
+            <div class="asa-ej">Ej: IAM o ACV en últimos 3 meses · Angina inestable · ICC NYHA IV · EPOC grave · Sepsis activa</div>
+          </div>
+        </label>
+        <label class="asa-option" onclick="selectASA(this,'ASA 5')">
+          <input type="radio" name="asa" value="ASA 5">
+          <div>
+            <div class="asa-label">ASA 5 — Paciente moribundo (sobrevida &lt;24 hs sin cirugía)</div>
+            <div class="asa-desc">Operación como última opción. Pronóstico sombrío con o sin intervención.</div>
+            <div class="asa-ej">Ej: Rotura de aneurisma aórtico · Trauma masivo · Shock séptico refractario con falla multiorgánica</div>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- SCORE DE APFEL -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🤢</span> Score de Apfel — Riesgo de NVPO</div>
+      <div class="info-box azul">El Score de Apfel predice el riesgo de Náuseas y Vómitos Postoperatorios (NVPO). Cada factor suma 1 punto.</div>
+
+      <div class="check-list" id="apfel-list">
+        <label class="check-item" onclick="toggleCheck(this);calcApfel()">
+          <input type="checkbox" class="apfel-cb">
+          <div>
+            <strong>Sexo femenino</strong>
+            <div style="font-size:.78rem;color:var(--gris);margin-top:2px">Factor de riesgo independiente más fuerte para NVPO</div>
+          </div>
+        </label>
+        <label class="check-item" onclick="toggleCheck(this);calcApfel()">
+          <input type="checkbox" class="apfel-cb">
+          <div>
+            <strong>No fumador</strong>
+            <div style="font-size:.78rem;color:var(--gris);margin-top:2px">El tabaquismo activo es factor protector para NVPO</div>
+          </div>
+        </label>
+        <label class="check-item" onclick="toggleCheck(this);calcApfel()">
+          <input type="checkbox" class="apfel-cb">
+          <div>
+            <strong>Historia de NVPO o cinetosis</strong>
+            <div style="font-size:.78rem;color:var(--gris);margin-top:2px">Antecedente personal de náuseas/vómitos postoperatorios o mareos por movimiento</div>
+          </div>
+        </label>
+        <label class="check-item" onclick="toggleCheck(this);calcApfel()">
+          <input type="checkbox" class="apfel-cb">
+          <div>
+            <strong>Uso postoperatorio de opioides</strong>
+            <div style="font-size:.78rem;color:var(--gris);margin-top:2px">Analgesia postoperatoria planificada con opioides</div>
+          </div>
+        </label>
+      </div>
+
+      <div id="apfel-result" style="margin-top:16px;border-radius:8px;padding:14px 18px;background:var(--azul-bg);border:1px solid var(--azul-claro)">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:.75rem;font-weight:700;color:var(--gris);text-transform:uppercase;letter-spacing:.5px">Score Apfel</div>
+            <div id="apfel-val" style="font-size:2.4rem;font-weight:800;color:var(--azul);line-height:1">0</div>
+          </div>
+          <div style="flex:1;min-width:180px">
+            <div id="apfel-riesgo" style="font-size:1rem;font-weight:700;color:var(--azul)">Riesgo bajo</div>
+            <div id="apfel-pct" style="font-size:.85rem;color:var(--gris);margin-top:2px">Incidencia estimada de NVPO: ~10%</div>
+            <div id="apfel-recom" style="font-size:.8rem;color:var(--verde);margin-top:6px;font-weight:600"></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;font-size:.78rem;color:var(--gris)">
+          <strong>Referencia:</strong> 0 pts ≈ 10% · 1 pt ≈ 21% · 2 pts ≈ 39% · 3 pts ≈ 61% · 4 pts ≈ 79%
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goTo(2)">← Atrás</button>
+      <button class="btn btn-primary" onclick="goTo(4)">Continuar →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PASO 5 — LABORATORIO
+  ═══════════════════════════════════════════ -->
+  <section class="step-section" id="step-4">
+    <div class="section-title">Laboratorio y Estudios Complementarios</div>
+    <div class="section-subtitle">Resultados de análisis y estudios preoperatorios</div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🧪</span> Hemograma y coagulación</div>
+      <div class="form-grid cols-3">
+        <div class="field"><label>Hemoglobina (g/dl)</label><input type="number" step="0.1" id="lab-hb"></div>
+        <div class="field"><label>Hematocrito (%)</label><input type="number" step="0.1" id="lab-hto"></div>
+        <div class="field"><label>VCM (fL)</label><input type="number" step="0.1" id="lab-vcm"></div>
+        <div class="field"><label>Leucocitos (x10³/µL)</label><input type="number" step="0.1" id="lab-leuco"></div>
+        <div class="field"><label>Plaquetas (x10³/µL)</label><input type="number" id="lab-plaq"></div>
+        <div class="field"><label>RIN</label><input type="number" step="0.01" id="lab-rin"></div>
+        <div class="field"><label>TP (%)</label><input type="number" step="0.1" id="lab-tp"></div>
+        <div class="field"><label>KPTT (seg)</label><input type="number" step="0.1" id="lab-kptt"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🧪</span> Bioquímica general</div>
+      <div class="form-grid cols-3">
+        <div class="field"><label>Glucemia ayunas (mg/dl)</label><input type="number" id="lab-gluc"></div>
+        <div class="field"><label>HbA1c (%)</label><input type="number" step="0.1" id="lab-hba1c"></div>
+        <div class="field"><label>Creatinina (mg/dl)</label><input type="number" step="0.01" id="lab-creat"></div>
+        <div class="field"><label>Urea (mg/dl)</label><input type="number" id="lab-urea"></div>
+        <div class="field"><label>Albúmina (g/dl)</label><input type="number" step="0.1" id="lab-alb"></div>
+        <div class="field"><label>Sodio (mEq/L)</label><input type="number" id="lab-na"></div>
+        <div class="field"><label>Potasio (mEq/L)</label><input type="number" step="0.1" id="lab-k"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🖥️</span> Estudios complementarios</div>
+      <div class="form-grid cols-2">
+        <div class="field"><label>ECG</label>
+          <select id="lab-ecg">
+            <option value="">—</option>
+            <option>Normal</option>
+            <option>Alteraciones inespecíficas</option>
+            <option>Hipertrofia VI</option>
+            <option>Bloqueo de rama</option>
+            <option>FA / Arritmia</option>
+            <option>Cambios isquémicos</option>
+          </select>
+        </div>
+        <div class="field"><label>FEyVI (%)</label><input type="number" id="lab-fevi"></div>
+        <div class="field" style="grid-column:span 2">
+          <label>Observaciones del Cardiólogo</label>
+          <textarea id="lab-cardio-obs" placeholder="Informe de interconsulta cardiológica, conclusiones, recomendaciones preoperatorias..." style="min-height:70px"></textarea>
+        </div>
+        <div class="field"><label>Ecocardiograma</label>
+          <select id="lab-eco">
+            <option value="">—</option>
+            <option>No realizado</option>
+            <option>Normal</option>
+            <option>Disfunción diastólica</option>
+            <option>Disfunción sistólica leve</option>
+            <option>Disfunción sistólica moderada-grave</option>
+            <option>Valvulopatía significativa</option>
+          </select>
+        </div>
+        <div class="field"><label>Ergometría</label>
+          <select id="lab-ergom">
+            <option value="">—</option>
+            <option>No realizada</option>
+            <option>Negativa</option>
+            <option>Positiva</option>
+            <option>No concluyente</option>
+          </select>
+        </div>
+        <div class="field"><label>Rx Tórax</label>
+          <select id="lab-rx">
+            <option value="">—</option>
+            <option>Normal</option>
+            <option>Cardiomegalia</option>
+            <option>Infiltrado pulmonar</option>
+            <option>Derrame pleural</option>
+            <option>Otros hallazgos</option>
+          </select>
+        </div>
+        <div class="field"><label>TAC / Otro</label><input type="text" id="lab-tac"></div>
+        <div class="field" style="grid-column:span 2"><label>Otros estudios</label><textarea id="lab-otros" style="min-height:50px"></textarea></div>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goTo(3)">← Atrás</button>
+      <button class="btn btn-primary" onclick="goTo(5)">Continuar →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PASO 6 — EXAMEN FÍSICO
+  ═══════════════════════════════════════════ -->
+  <section class="step-section" id="step-5">
+    <div class="section-title">Examen Físico Preanestésico</div>
+    <div class="section-subtitle">Signos vitales, vía aérea y hallazgos físicos</div>
+
+    <!-- SIGNOS VITALES -->
+    <div class="card">
+      <div class="card-title"><span class="icon">💓</span> Signos Vitales</div>
+      <div class="form-grid cols-3">
+        <div class="field"><label>Presión arterial (mmHg)</label><input type="text" id="sv-pa" placeholder="120/80"></div>
+        <div class="field"><label>FC (lpm)</label><input type="number" id="sv-fc"></div>
+        <div class="field"><label>FR (rpm)</label><input type="number" id="sv-fr"></div>
+        <div class="field"><label>Temperatura (°C)</label><input type="number" step="0.1" id="sv-temp"></div>
+        <div class="field"><label>SatO2 aire ambiente (%)</label><input type="number" id="sv-sato2"></div>
+      </div>
+      <div style="margin-top:14px">
+        <div class="field"><label>Ritmo cardíaco</label>
+          <select id="sv-ritmo">
+            <option value="">—</option>
+            <option>Regular, sin soplos</option>
+            <option>Regular con soplo sistólico</option>
+            <option>Regular con soplo diastólico — PATOLÓGICO</option>
+            <option>Irregular (FA / arritmia)</option>
+            <option>Bradicardia sinusal</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:10px"><label>Auscultación pulmonar</label>
+          <select id="sv-pulmon">
+            <option value="">—</option>
+            <option>Murmullo vesicular conservado bilateral</option>
+            <option>Rales crepitantes bases</option>
+            <option>Sibilancias espiratorias</option>
+            <option>Roncus difusos</option>
+            <option>Hipoventilación generalizada</option>
+            <option>Murmullo abolido</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:10px"><label>Edemas periféricos</label>
+          <select id="sv-edemas">
+            <option value="">—</option>
+            <option>Ausentes</option>
+            <option>Leve (+/+++)</option>
+            <option>Moderado (++/+++)</option>
+            <option>Grave (+++/+++)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:10px"><label>Estado neurológico</label>
+          <select id="sv-neuro">
+            <option value="">—</option>
+            <option>Orientado en tiempo, espacio y persona</option>
+            <option>Desorientación leve</option>
+            <option>Deterioro cognitivo / demencia</option>
+            <option>Somnolencia / sopor</option>
+            <option>Agitación psicomotriz</option>
+          </select>
+        </div>
+        <div class="field" style="margin-top:10px"><label>Comentarios examen físico</label>
+          <textarea id="sv-comentarios" placeholder="Hallazgos relevantes..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- VÍA AÉREA -->
+    <div class="card">
+      <div class="card-title"><span class="icon">🫁</span> Evaluación de Vía Aérea — Predictores de Dificultad (VAD)</div>
+      <div class="info-box">Los hallazgos marcados con <strong>⚠</strong> contribuyen al score de VAD.</div>
+
+      <div class="form-grid cols-2">
+        <!-- Mallampati -->
+        <div>
+          <div class="va-group-title">Mallampati</div>
+          <div class="va-options">
+            <label class="va-option" onclick="selVA(this,'mallampati','I')"><input type="radio" name="mallampati" value="I">Clase I — Paladar, úvula, pilares visibles</label>
+            <label class="va-option" onclick="selVA(this,'mallampati','II')"><input type="radio" name="mallampati" value="II">Clase II — Paladar, úvula, base pilares</label>
+            <label class="va-option warn" onclick="selVA(this,'mallampati','III')"><input type="radio" name="mallampati" value="III"><span class="warn-tag">⚠</span> Clase III — Solo paladar y base úvula</label>
+            <label class="va-option warn" onclick="selVA(this,'mallampati','IV')"><input type="radio" name="mallampati" value="IV"><span class="warn-tag">⚠</span> Clase IV — No se ve paladar blando</label>
+          </div>
+        </div>
+        <!-- Apertura bucal -->
+        <div>
+          <div class="va-group-title">Apertura bucal</div>
+          <div class="va-options">
+            <label class="va-option" onclick="selVA(this,'apertura','normal')"><input type="radio" name="apertura" value="normal">≥ 5 cm — Normal</label>
+            <label class="va-option" onclick="selVA(this,'apertura','II')"><input type="radio" name="apertura" value="II">3.5–5 cm — Grado II</label>
+            <label class="va-option warn" onclick="selVA(this,'apertura','III')"><input type="radio" name="apertura" value="III"><span class="warn-tag">⚠</span> &lt;3.5 cm — Grado III</label>
+          </div>
+        </div>
+        <!-- DTM -->
+        <div>
+          <div class="va-group-title">Distancia tiromentoniana (Patil-Aldreti)</div>
+          <div class="va-options">
+            <label class="va-option" onclick="selVA(this,'dtm','I')"><input type="radio" name="dtm" value="I">&gt;6.5 cm — Grado I: sin dificultad</label>
+            <label class="va-option warn" onclick="selVA(this,'dtm','II')"><input type="radio" name="dtm" value="II"><span class="warn-tag">⚠</span> 6–6.5 cm — Grado II</label>
+            <label class="va-option warn" onclick="selVA(this,'dtm','III')"><input type="radio" name="dtm" value="III"><span class="warn-tag">⚠</span> &lt;6 cm — Grado III: muy difícil</label>
+          </div>
+        </div>
+        <!-- Movilidad cervical -->
+        <div>
+          <div class="va-group-title">Movilidad cervical</div>
+          <div class="va-options">
+            <label class="va-option" onclick="selVA(this,'cervical','normal')"><input type="radio" name="cervical" value="normal">Normal — Extensión &gt;80°</label>
+            <label class="va-option warn" onclick="selVA(this,'cervical','limitada')"><input type="radio" name="cervical" value="limitada"><span class="warn-tag">⚠</span> Limitada — 30–80°</label>
+            <label class="va-option warn" onclick="selVA(this,'cervical','muyLimitada')"><input type="radio" name="cervical" value="muyLimitada"><span class="warn-tag">⚠</span> Muy limitada — &lt;30°</label>
+          </div>
+        </div>
+        <!-- Cuello -->
+        <div>
+          <div class="va-group-title">Longitud y circunferencia del cuello</div>
+          <div class="va-options">
+            <label class="va-option" onclick="selVA(this,'cuello','normal')"><input type="radio" name="cuello" value="normal">Normal</label>
+            <label class="va-option warn" onclick="selVA(this,'cuello','corto')"><input type="radio" name="cuello" value="corto"><span class="warn-tag">⚠</span> Cuello corto</label>
+            <label class="va-option warn" onclick="selVA(this,'cuello','circun')"><input type="radio" name="cuello" value="circun"><span class="warn-tag">⚠</span> Circunferencia &gt;40 cm</label>
+            <label class="va-option warn" onclick="selVA(this,'cuello','ambos')"><input type="radio" name="cuello" value="ambos"><span class="warn-tag">⚠</span> Cuello corto + circunf &gt;40 cm</label>
+          </div>
+        </div>
+        <!-- Dentario -->
+        <div>
+          <div class="va-group-title">Estado dentario</div>
+          <div class="va-options">
+            <label class="va-option" onclick="selVA(this,'dent','completa')"><input type="radio" name="dent" value="completa">Dentición completa</label>
+            <label class="va-option" onclick="selVA(this,'dent','sueltas')"><input type="radio" name="dent" value="sueltas">Piezas sueltas (notificar)</label>
+            <label class="va-option warn" onclick="selVA(this,'dent','desdent')"><input type="radio" name="dent" value="desdent"><span class="warn-tag">⚠</span> Desdentado sin prótesis</label>
+            <label class="va-option warn" onclick="selVA(this,'dent','protrus')"><input type="radio" name="dent" value="protrus"><span class="warn-tag">⚠</span> Protrusión marcada incisivos</label>
+            <label class="va-option" onclick="selVA(this,'dent','protesis')"><input type="radio" name="dent" value="protesis">Prótesis removible (retirar)</label>
+          </div>
+        </div>
+        <!-- Antecedentes VAD -->
+        <div>
+          <div class="va-group-title">Antecedentes de dificultad en vía aérea</div>
+          <div class="va-options">
+            <label class="va-option" onclick="selVA(this,'antVAD','no')"><input type="radio" name="antVAD" value="no">Sin antecedentes</label>
+            <label class="va-option warn" onclick="selVA(this,'antVAD','intDif')"><input type="radio" name="antVAD" value="intDif"><span class="warn-tag">⚠</span> Historia de intubación difícil</label>
+            <label class="va-option warn" onclick="selVA(this,'antVAD','ventDif')"><input type="radio" name="antVAD" value="ventDif"><span class="warn-tag">⚠</span> Historia de ventilación difícil</label>
+            <label class="va-option warn" onclick="selVA(this,'antVAD','saos')"><input type="radio" name="antVAD" value="saos"><span class="warn-tag">⚠</span> SAOS conocido</label>
+            <label class="va-option warn" onclick="selVA(this,'antVAD','cirCuello')"><input type="radio" name="antVAD" value="cirCuello"><span class="warn-tag">⚠</span> Cirugía/irradiación cuello</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Score VAD -->
+      <div id="vad-score-box" style="margin-top:16px;padding:14px;background:var(--gris-bg);border-radius:8px;border:1px solid var(--borde)">
+        <strong>Score VAD:</strong> <span id="vad-score-val" style="font-size:1.3rem;font-weight:800;color:var(--azul)">0</span>
+        <span id="vad-score-label" style="margin-left:10px;font-size:.85rem;color:var(--gris)">Sin predictores de dificultad</span>
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goTo(4)">← Atrás</button>
+      <button class="btn btn-primary" onclick="goTo(6)">Continuar →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PASO 7 — INTERCONSULTAS Y RECOMENDACIONES
+  ═══════════════════════════════════════════ -->
+  <section class="step-section" id="step-6">
+    <div class="section-title">Interconsultas y Recomendaciones</div>
+    <div class="section-subtitle">Derivaciones y planificación preoperatoria</div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📝</span> Interconsultas requeridas</div>
+      <div class="field">
+        <textarea id="interconsultas" placeholder="Ej: Cardiología — evaluación previo a cirugía. Endocrinología — ajuste insulina perioperatoria..." style="min-height:120px"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span> Recomendaciones adicionales</div>
+      <div class="field">
+        <textarea id="recomendaciones" placeholder="Ej: Suspender clopidogrel 7 días antes. Ayuno sólidos 6 hs, líquidos claros 2 hs. Premedicación ansiolítica..." style="min-height:140px"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">💊</span> Premedicación</div>
+      <div class="field">
+        <label>Premedicación ansiolítica</label>
+        <select id="premedicacion">
+          <option value="">—</option>
+          <option>No se indica</option>
+          <option>BDZ acción corta si necesario</option>
+          <option>Indicada</option>
+        </select>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label>Profilaxis antibiótica</label>
+        <input type="text" id="profil-antibio" placeholder="Ej: Cefazolina 2g IV en inducción">
+      </div>
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goTo(5)">← Atrás</button>
+      <button class="btn btn-success" onclick="generarInforme();goTo(7)">Generar Informe Final →</button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       PASO 8 — INFORME FINAL
+  ═══════════════════════════════════════════ -->
+  <section class="step-section" id="step-7">
+    <div class="section-title">Informe Perioperatorio</div>
+
+    <div id="informe-screen-btns">
+      <button class="btn btn-primary" onclick="generarInforme()">⟳ Regenerar</button>
+      <button class="btn btn-print" onclick="generarInforme();window.print()">🖨 Imprimir / PDF</button>
+    </div>
+
+    <!-- INFORME IMPRIMIBLE A4 -->
+    <div id="print-informe">
+      <!-- contenido generado por JS -->
+    </div>
+
+    <div class="nav-buttons">
+      <button class="btn btn-secondary" onclick="goTo(6)">← Atrás</button>
+      <span></span>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ═══════════════════════════════════
+// NAVEGACIÓN
+// ═══════════════════════════════════
+let currentStep = 0;
+const totalSteps = 8;
+
+function goTo(n) {
+  document.querySelectorAll('.step-section').forEach((s,i) => s.classList.toggle('active', i===n));
+  document.querySelectorAll('.step-btn').forEach((b,i) => {
+    b.classList.toggle('active', i===n);
+    if(i < n) b.classList.add('done'); else b.classList.remove('done');
+  });
+  currentStep = n;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ═══════════════════════════════════
+// CÁLCULOS BÁSICOS
+// ═══════════════════════════════════
+function calcEdad() {
+  const fn = document.getElementById('p-fnac').value;
+  if (!fn) return;
+  const hoy = new Date(), nac = new Date(fn);
+  let edad = hoy.getFullYear() - nac.getFullYear();
+  if (hoy < new Date(hoy.getFullYear(), nac.getMonth(), nac.getDate())) edad--;
+  document.getElementById('p-edad').textContent = edad + ' años';
+}
+
+function calcIMC() {
+  const p = parseFloat(document.getElementById('p-peso').value);
+  const t = parseFloat(document.getElementById('p-talla').value) / 100;
+  if (!p || !t) return;
+  const imc = (p / (t * t)).toFixed(1);
+  document.getElementById('p-imc').textContent = imc;
+  let cat = '';
+  if      (imc < 18.5) cat = 'Bajo peso';
+  else if (imc < 25)   cat = 'Normal';
+  else if (imc < 30)   cat = 'Sobrepeso';
+  else if (imc < 35)   cat = 'Obesidad grado I';
+  else if (imc < 40)   cat = 'Obesidad grado II';
+  else                  cat = 'Obesidad mórbida';
+  document.getElementById('p-imc-cat').textContent = cat;
+}
+
+// ═══════════════════════════════════
+// ANTECEDENTES PATOLÓGICOS
+// ═══════════════════════════════════
+function toggleAP(key) {
+  const cb    = document.getElementById(`ap-${key}-cb`);
+  const body  = document.getElementById(`ap-${key}-body`);
+  const chev  = document.getElementById(`ap-${key}-chev`);
+  const grupo = document.getElementById(`ap-${key}-grupo`);
+  if (!cb || !body) return;
+  const open = cb.checked;
+  body.style.display = open ? 'block' : 'none';
+  grupo.classList.toggle('activo', open);
+}
+
+function getAPResumen() {
+  const cats = ['metabolicas','cardiovasculares','respiratorias','osteo','neurologicas','urologicas','otras'];
+  const labels = {
+    metabolicas:'Metabólicas', cardiovasculares:'Cardiovasculares', respiratorias:'Respiratorias',
+    osteo:'Osteoartromusculares', neurologicas:'Neurológicas', urologicas:'Urológicas', otras:'Otras'
+  };
+  let lines = [];
+  for (const key of cats) {
+    const cb = document.getElementById(`ap-${key}-cb`);
+    if (!cb || !cb.checked) continue;
+    const items = [...document.querySelectorAll(`#ap-${key}-body .ap-item input:checked`)]
+                  .map(el => el.closest('.ap-item').textContent.trim());
+    const txt = document.getElementById(`ap-${key}-txt`)?.value?.trim() || '';
+    let line = `  • ${labels[key]}`;
+    if (items.length) line += `: ${items.join(' · ')}`;
+    if (txt) line += ` — ${txt}`;
+    lines.push(line);
+  }
+  return lines.length ? lines.join('\n') : '  Sin antecedentes patológicos relevantes registrados.';
+}
+
+// ═══════════════════════════════════
+// ALERGIAS
+// ═══════════════════════════════════
+function toggleNarsa() {
+  const checked = document.getElementById('narsa').checked;
+  document.getElementById('alergias-container').style.display = checked ? 'none' : 'block';
+}
+
+function addAlergia() {
+  const tbody = document.getElementById('alergias-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><select>
+      <option value="">— Seleccionar —</option>
+      <optgroup label="Medicamentos"><option>Betalactámicos / Penicilina</option><option>Antibióticos — otros</option><option>AINEs / Aspirina</option><option>Opioides / Morfina</option><option>Relajantes musculares</option><option>Anestésicos locales</option><option>Propofol / excipientes</option><option>Sulfamidas</option><option>Heparina</option><option>Otros medicamentos</option></optgroup>
+      <optgroup label="Sustancias anestésicas"><option>Látex (caucho natural)</option><option>Contraste iodado</option><option>Gelatinas / coloides</option><option>Clorhexidina</option></optgroup>
+      <optgroup label="Alimentos"><option>Huevo</option><option>Soya / Lecitina de soja</option><option>Mariscos</option><option>Frutas tropicales (látex)</option><option>Nueces / frutos secos</option><option>Otros alimentos</option></optgroup>
+      <optgroup label="Otras"><option>Polen / rinitis alérgica</option><option>Picadura de insectos</option><option>Metales (níquel, cromo)</option><option>Adhesivos / apósitos</option><option>Otro — especificar</option></optgroup>
+    </select></td>
+    <td><input type="text" placeholder="Sustancia específica"></td>
+    <td><select>
+      <option value="">—</option>
+      <option>Urticaria / Prurito</option><option>Angioedema</option><option>Eritema / Exantema</option>
+      <option>Broncoespasmo / Disnea</option><option>Hipotensión / Shock anafiláctico</option>
+      <option>Náuseas / Vómitos</option><option>Rinitis</option><option>Reacción local</option>
+      <option>Síndrome Stevens-Johnson / NET</option><option>Otra reacción</option>
+    </select></td>
+    <td><select><option value="">—</option><option>Leve</option><option>Moderada</option><option>Grave / Anafilaxia</option></select></td>
+    <td><select><option value="">—</option><option>Sí</option><option>No / Referida</option></select></td>
+    <td><button class="btn-remove" onclick="this.closest('tr').remove()">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ═══════════════════════════════════
+// CIRUGÍAS PREVIAS
+// ═══════════════════════════════════
+function toggleSinCir() {
+  document.getElementById('cir-container').style.display =
+    document.getElementById('sin-cir').checked ? 'none' : 'block';
+}
+
+function addCirugia() {
+  const tbody = document.getElementById('cir-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="number" placeholder="Año" style="width:70px"></td>
+    <td><input type="text" placeholder="Procedimiento"></td>
+    <td><select>
+      <option value="">—</option>
+      <option>General (AGE)</option><option>Raquídea</option><option>Epidural</option>
+      <option>Regional periférica</option><option>Sedación / MAC</option><option>Local</option><option>Desconocida</option>
+    </select></td>
+    <td><button class="btn-remove" onclick="this.closest('tr').remove()">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ═══════════════════════════════════
+// COMPLICACIONES
+// ═══════════════════════════════════
+function toggleSinComp() {
+  document.getElementById('comp-container').style.display =
+    document.getElementById('sin-comp').checked ? 'none' : 'block';
+}
+
+function addComplicacion() {
+  const tbody = document.getElementById('comp-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="number" placeholder="Año" style="width:65px"></td>
+    <td><select>
+      <option value="">—</option>
+      <optgroup label="Vía aérea"><option>Intubación difícil</option><option>Intubación imposible</option><option>Ventilación difícil con máscara</option><option>Laringoespasmo</option><option>Broncoespasmo severo</option><option>Aspiración pulmonar</option></optgroup>
+      <optgroup label="Cardiovascular"><option>Paro cardiorrespiratorio</option><option>Arritmia grave</option><option>Hipotensión refractaria</option><option>IAM perioperatorio</option><option>TEP perioperatorio</option></optgroup>
+      <optgroup label="Alérgicas"><option>Anafilaxia grave</option><option>Hipertermia maligna</option><option>Síndrome serotoninérgico</option></optgroup>
+      <optgroup label="Neurológicas"><option>ACV perioperatorio</option><option>Delirium postoperatorio</option><option>Disfunción cognitiva</option></optgroup>
+      <optgroup label="Otras"><option>PONV intratable</option><option>Hemorragia mayor</option><option>Reintervención no planificada</option><option>Otra complicación</option></optgroup>
+    </select></td>
+    <td><input type="text" placeholder="Detalle"></td>
+    <td><select><option value="">—</option><option>Sí</option><option>No</option></select></td>
+    <td><select><option value="">—</option><option>Sí, sin secuelas</option><option>Sí, con secuelas</option><option>Parcialmente</option><option>No resuelto</option></select></td>
+    <td><button class="btn-remove" onclick="this.closest('tr').remove()">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ═══════════════════════════════════
+// ASA / GRADO QUIRÚRGICO
+// ═══════════════════════════════════
+function selectASA(el, val)   { document.querySelectorAll('.asa-option').forEach(o=>o.classList.remove('selected'));    el.classList.add('selected'); }
+function selectGrado(el, val) { document.querySelectorAll('.grado-option').forEach(o=>o.classList.remove('selected')); el.classList.add('selected'); }
+
+// ═══════════════════════════════════
+// VÍA AÉREA
+// ═══════════════════════════════════
+const vadWarnValues = {
+  mallampati: ['III','IV'],
+  apertura:   ['III'],
+  dtm:        ['II','III'],
+  cervical:   ['limitada','muyLimitada'],
+  cuello:     ['corto','circun','ambos'],
+  dent:       ['desdent','protrus'],
+  antVAD:     ['intDif','ventDif','saos','cirCuello']
+};
+
+const vadSelected = {};
+
+function selVA(el, grupo, val) {
+  document.querySelectorAll(`input[name="${grupo}"]`).closest
+    ? null : null;
+  el.closest('.va-options').querySelectorAll('.va-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  vadSelected[grupo] = val;
+  calcVAD();
+}
+
+function calcVAD() {
+  let score = 0;
+  for (const [grupo, warnVals] of Object.entries(vadWarnValues)) {
+    if (vadSelected[grupo] && warnVals.includes(vadSelected[grupo])) score++;
+  }
+  document.getElementById('vad-score-val').textContent = score;
+  const lbl = document.getElementById('vad-score-label');
+  if      (score === 0) lbl.textContent = 'Sin predictores de dificultad';
+  else if (score === 1) lbl.textContent = '⚠ Predictor único — atención';
+  else if (score === 2) lbl.textContent = '⚠⚠ VAD probable — preparar plan B';
+  else                  lbl.textContent = '🚨 VAD de alto riesgo — plan B obligatorio / considerar vigil';
+  const box = document.getElementById('vad-score-box');
+  box.style.background = score === 0 ? 'var(--gris-bg)' : score === 1 ? 'var(--amarillo-bg)' : 'var(--rojo-bg)';
+  box.style.borderColor = score === 0 ? 'var(--borde)' : score === 1 ? 'var(--amarillo)' : 'var(--rojo)';
+}
+
+// ═══════════════════════════════════
+// SCORE DE APFEL
+// ═══════════════════════════════════
+function calcApfel() {
+  const cbs = document.querySelectorAll('.apfel-cb');
+  let n = 0;
+  cbs.forEach(c => { if (c.checked) n++; });
+  document.getElementById('apfel-val').textContent = n;
+  const data = [
+    { riesgo: 'Riesgo bajo',       pct: '~10%',  recom: 'Sin profilaxis antiemética de rutina' },
+    { riesgo: 'Riesgo bajo-moderado', pct: '~21%', recom: 'Considerar 1 agente antiemético' },
+    { riesgo: 'Riesgo moderado',   pct: '~39%',  recom: 'Profilaxis con 1-2 agentes antieméticos' },
+    { riesgo: 'Riesgo alto',       pct: '~61%',  recom: 'Profilaxis multimodal con ≥2 agentes + TIVA' },
+    { riesgo: 'Riesgo muy alto',   pct: '~79%',  recom: 'Profilaxis multimodal máxima + TIVA + considerar ingreso' },
+  ];
+  const d = data[n];
+  document.getElementById('apfel-riesgo').textContent = d.riesgo;
+  document.getElementById('apfel-pct').textContent = `Incidencia estimada de NVPO: ${d.pct}`;
+  document.getElementById('apfel-recom').textContent = `→ ${d.recom}`;
+  const colors = ['var(--verde)', 'var(--verde)', 'var(--amarillo)', 'var(--rojo)', '#6c1f1f'];
+  document.getElementById('apfel-val').style.color = colors[n];
+  document.getElementById('apfel-riesgo').style.color = colors[n];
+  const box = document.getElementById('apfel-result');
+  const bgs = ['var(--verde-bg)', 'var(--verde-bg)', 'var(--amarillo-bg)', 'var(--rojo-bg)', 'var(--rojo-bg)'];
+  const borders = ['var(--verde)', 'var(--verde)', 'var(--amarillo)', 'var(--rojo)', 'var(--rojo)'];
+  box.style.background = bgs[n];
+  box.style.borderColor = borders[n];
+}
+
+// ═══════════════════════════════════
+// RIESGO CV
+// ═══════════════════════════════════
+function toggleCheck(el) {
+  const cb = el.querySelector('input[type=checkbox]');
+  if (cb) { cb.checked = !cb.checked; el.classList.toggle('checked', cb.checked); }
+}
+
+function calcRCRI() {
+  const cbs = document.querySelectorAll('.rcri-cb');
+  let n = 0;
+  cbs.forEach(c => { if(c.checked) n++; });
+  document.getElementById('rcri-val').textContent = n;
+  const labels = ['— Riesgo cardíaco mayor <1%','— Riesgo ~1%','— Riesgo ~2%','— Riesgo ≥3%'];
+  document.getElementById('rcri-label').textContent = labels[Math.min(n,3)] || '— Riesgo muy elevado';
+}
+
+function toggleHBPM(el) {
+  const cb = el.querySelector('input[type=checkbox]');
+  if (cb) { cb.checked = !cb.checked; el.classList.toggle('checked', cb.checked); }
+}
+
+// ═══════════════════════════════════
+// MEDICACIÓN
+// ═══════════════════════════════════
+function addMed() {
+  const tbody = document.getElementById('med-tbody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" placeholder="Nombre del medicamento"></td>
+    <td><input type="text" placeholder="Dosis / frecuencia"></td>
+    <td><input type="text" placeholder="Indicación"></td>
+    <td><select>
+      <option value="">—</option>
+      <option>Continuar</option><option>Suspender</option><option>Ajustar dosis</option><option>Consultar especialista</option>
+    </select></td>
+    <td><button class="btn-remove" onclick="this.closest('tr').remove()">×</button></td>`;
+  tbody.appendChild(tr);
+}
+
+// ═══════════════════════════════════
+// INFORME FINAL
+// ═══════════════════════════════════
+function val(id) { const el = document.getElementById(id); return el ? (el.value || '—') : '—'; }
+function txt(id) { const el = document.getElementById(id); return el ? (el.textContent || '—') : '—'; }
+
+function generarInforme() {
+  const hoy = new Date().toLocaleDateString('es-AR');
+
+  // helpers
+  function v(id) { const e = document.getElementById(id); return e ? (e.value||'—') : '—'; }
+  function t(id) { const e = document.getElementById(id); return e ? (e.textContent||'—') : '—'; }
+  function nz(x) { return (!x || x==='—') ? '' : x; }  // vacío si no hay dato
+
+  // Paciente
+  const nombre   = v('p-nombre'), dni = v('p-dni'), edad = t('p-edad'), sexo = v('p-sexo');
+  const peso = v('p-peso'), talla = v('p-talla'), imc = t('p-imc'), imcCat = t('p-imc-cat');
+  const diag = v('p-diag'), cirugia = v('p-cirugia'), espec = v('p-espec');
+  const urgencia = v('p-urgencia'), cirujano = v('p-cirujano');
+  const fechaEv = v('p-fecha'), medico = v('p-medico');
+  const os = v('p-os'), afil = v('p-afil');
+
+  // ASA / Grado / Apfel
+  const asaSel   = document.querySelector('.asa-option.selected input');
+  const gradoSel = document.querySelector('.grado-option.selected input');
+  const asaVal   = asaSel   ? asaSel.value   : 'No clasificado';
+  const gradoVal = gradoSel ? gradoSel.value : 'No clasificado';
+  const apfelN   = document.getElementById('apfel-val')?.textContent || '0';
+  const apfelR   = document.getElementById('apfel-riesgo')?.textContent || '—';
+  const asaColor = asaVal.includes('1')||asaVal.includes('2') ? 'verde' :
+                   asaVal.includes('3') ? 'amarillo' : 'rojo';
+
+  // CV
+  const rcriVal   = document.getElementById('rcri-val')?.textContent || '0';
+  const rcriLabel = (document.getElementById('rcri-label')?.textContent || '').replace('—','').trim();
+
+  // Examen físico
+  const pa = v('sv-pa'), fc = v('sv-fc'), fr = v('sv-fr'), temp = v('sv-temp'), sato2 = v('sv-sato2');
+  const ritmo = v('sv-ritmo'), pulmon = v('sv-pulmon'), edemas = v('sv-edemas'), neuro = v('sv-neuro');
+  const vadScore = document.getElementById('vad-score-val')?.textContent || '0';
+  const vadLabel = document.getElementById('vad-score-label')?.textContent || '—';
+  const mp = vadSelected['mallampati']||'—', ap = vadSelected['apertura']||'—',
+        dtm = vadSelected['dtm']||'—', cerv = vadSelected['cervical']||'—';
+
+  // Lab
+  const hb=v('lab-hb'),hto=v('lab-hto'),plaq=v('lab-plaq'),rin=v('lab-rin'),
+        tp=v('lab-tp'),kptt=v('lab-kptt'),gluc=v('lab-gluc'),hba1c=v('lab-hba1c'),
+        creat=v('lab-creat'),na=v('lab-na'),k=v('lab-k'),alb=v('lab-alb'),
+        ecg=v('lab-ecg'),fevi=v('lab-fevi'),eco=v('lab-eco');
+  const cardioObs = v('lab-cardio-obs');
+
+  // Alergias
+  const narsa = document.getElementById('narsa')?.checked;
+  let alergiasTxt = narsa ? 'NARSA' : '';
+  if (!narsa) {
+    const al = [];
+    document.querySelectorAll('#alergias-tbody tr').forEach(tr => {
+      const cells = tr.querySelectorAll('select, input');
+      const sust = cells[1]?.value || cells[0]?.value || '';
+      const sev  = cells[3]?.value || '';
+      if (sust) al.push(sev ? `${sust} (${sev})` : sust);
+    });
+    alergiasTxt = al.length ? al.join(' · ') : 'No registradas';
+  }
+
+  // Antecedentes quirúrgicos
+  const sinCir = document.getElementById('sin-cir')?.checked;
+  let cirItems = [];
+  if (!sinCir) {
+    document.querySelectorAll('#cir-tbody tr').forEach(tr => {
+      const cells = tr.querySelectorAll('input, select');
+      const anio = cells[0]?.value||'', proc = cells[1]?.value||'', anes = cells[2]?.value||'';
+      if (proc) cirItems.push(`${anio ? anio+' — ':''  }${proc}${anes&&anes!=='—' ? ' ('+anes+')':''}`);
+    });
+  }
+
+  // Antecedentes patológicos
+  const apRes = getAPResumen();
+
+  // Medicación
+  let medItems = [];
+  document.querySelectorAll('#med-tbody tr').forEach(tr => {
+    const cells = tr.querySelectorAll('input, select');
+    if (cells[0]?.value) medItems.push({ nom: cells[0].value, dosis: cells[1]?.value||'', conducta: cells[3]?.value||'—' });
+  });
+
+  // Interconsultas
+  const interc=v('interconsultas'), recom=v('recomendaciones'),
+        premed=v('premedicacion'), profilAb=v('profil-antibio');
+
+  // Stent
+  const stent = v('cv-stent'), stentT = v('cv-stent-tiempo');
+  const cvRiesgo = v('cv-riesgo-cir');
+
+  // Premedicación
+  // ─── HEADER común ───────────────────────────────
+  const headerHTML = (pag) => `
+    <div class="inf-header">
+      <div class="inf-header-left">
+        <h1>🏥 Consulta de Medicina Perioperatoria</h1>
+        <p>Asociación Sanjuanina de Anestesia, Analgesia y Reanimación — ASAAR</p>
+      </div>
+      <div class="inf-header-right">
+        <div><strong>Fecha:</strong> ${fechaEv!=='—'?fechaEv:hoy}</div>
+        <div><strong>Médico evaluador:</strong> ${medico}</div>
+      </div>
+    </div>`;
+
+  const miniHeader = `
+    <div class="inf-header-mini">
+      <span>👤 ${nombre} · DNI: ${dni} · ${edad} · ${sexo}</span>
+      <span>Cirugía: ${cirugia}</span>
+    </div>`;
+
+  // ══════════════════════════════════════════════
+  //  CARILLA 1: Identificación + Scores + Lab + Examen Físico
+  // ══════════════════════════════════════════════
+  const pag1 = `
+  <div class="inf-pagina">
+    ${headerHTML(1)}
+
+    <div class="inf-body">
+
+      <!-- IDENTIFICACIÓN -->
+      <div class="inf-block inf-full">
+        <div class="inf-block-title">👤 Identificación del Paciente</div>
+        <div class="inf-grid-3">
+          <div>
+            <div class="inf-row"><span class="inf-label">Nombre:</span><span class="inf-val">${nombre}</span></div>
+            <div class="inf-row"><span class="inf-label">DNI / HC:</span><span class="inf-val">${dni}</span></div>
+            <div class="inf-row"><span class="inf-label">Edad / Sexo:</span><span class="inf-val">${edad} · ${sexo}</span></div>
+            <div class="inf-row"><span class="inf-label">Peso / Talla:</span><span class="inf-val">${peso} kg · ${talla} cm · IMC: ${imc} (${imcCat})</span></div>
+          </div>
+          <div>
+            <div class="inf-row"><span class="inf-label">Cobertura:</span><span class="inf-val">${os}${afil!=='—' ? ' · Afil: '+afil : ''}</span></div>
+            <div class="inf-row"><span class="inf-label">Diagnóstico:</span><span class="inf-val">${diag}</span></div>
+            <div class="inf-row"><span class="inf-label">Cirugía:</span><span class="inf-val">${cirugia}</span></div>
+            <div class="inf-row"><span class="inf-label">Especialidad:</span><span class="inf-val">${espec}</span></div>
+          </div>
+          <div>
+            <div class="inf-row"><span class="inf-label">Cirujano:</span><span class="inf-val">${cirujano}</span></div>
+            <div class="inf-row"><span class="inf-label">Urgencia:</span><span class="inf-val">${urgencia}</span></div>
+            <div class="inf-row"><span class="inf-label">Grado quirúrgico:</span><span class="inf-val">${gradoVal}</span></div>
+            <div class="inf-row"><span class="inf-label">Alergias:</span><span class="inf-val">${alergiasTxt}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASA + APFEL -->
+      <div class="inf-block">
+        <div class="inf-block-title">⚖️ Clasificación ASA y Riesgo NVPO</div>
+        <div class="inf-row" style="gap:6px;align-items:center;margin-bottom:4px">
+          <span class="inf-label">ASA:</span>
+          <span class="inf-badge ${asaColor}">${asaVal}</span>
+        </div>
+        <div class="inf-row">
+          <span class="inf-label">Score Apfel (NVPO):</span>
+          <span class="inf-score-box"><span class="inf-score-num">${apfelN}</span><span>${apfelR}</span></span>
+        </div>
+      </div>
+
+      <!-- RIESGO CV -->
+      <div class="inf-block">
+        <div class="inf-block-title">❤️ Riesgo Cardiovascular</div>
+        <div class="inf-row">
+          <span class="inf-label">RCRI:</span>
+          <span class="inf-score-box"><span class="inf-score-num">${rcriVal}</span><span>${rcriLabel}</span></span>
+        </div>
+        <div class="inf-row"><span class="inf-label">Riesgo CV cirugía:</span><span class="inf-val">${cvRiesgo}</span></div>
+        <div class="inf-row"><span class="inf-label">Stent:</span><span class="inf-val">${stent}${stentT!=='—'?' · '+stentT:''}</span></div>
+      </div>
+
+      <!-- LABORATORIO -->
+      <div class="inf-block inf-full">
+        <div class="inf-block-title">🧪 Laboratorio</div>
+        <div class="inf-grid-4">
+          <div>
+            <div class="inf-row"><span class="inf-label">Hb:</span><span class="inf-val">${hb} g/dl</span></div>
+            <div class="inf-row"><span class="inf-label">Hto:</span><span class="inf-val">${hto}%</span></div>
+            <div class="inf-row"><span class="inf-label">Plaquetas:</span><span class="inf-val">${plaq} ×10³</span></div>
+          </div>
+          <div>
+            <div class="inf-row"><span class="inf-label">RIN:</span><span class="inf-val">${rin}</span></div>
+            <div class="inf-row"><span class="inf-label">TP:</span><span class="inf-val">${tp}%</span></div>
+            <div class="inf-row"><span class="inf-label">KPTT:</span><span class="inf-val">${kptt} seg</span></div>
+          </div>
+          <div>
+            <div class="inf-row"><span class="inf-label">Glucemia:</span><span class="inf-val">${gluc} mg/dl</span></div>
+            <div class="inf-row"><span class="inf-label">HbA1c:</span><span class="inf-val">${hba1c}%</span></div>
+            <div class="inf-row"><span class="inf-label">Creatinina:</span><span class="inf-val">${creat} mg/dl</span></div>
+          </div>
+          <div>
+            <div class="inf-row"><span class="inf-label">Na / K:</span><span class="inf-val">${na} / ${k}</span></div>
+            <div class="inf-row"><span class="inf-label">Albúmina:</span><span class="inf-val">${alb} g/dl</span></div>
+            <div class="inf-row"><span class="inf-label">ECG:</span><span class="inf-val">${ecg}${fevi!=='—'?' · FEVI: '+fevi+'%':''}</span></div>
+          </div>
+        </div>
+        ${cardioObs!=='—'?`<div class="inf-row" style="margin-top:3px;border-top:1px solid #e0e0e0;padding-top:3px"><span class="inf-label">Obs. Cardiólogo:</span><span class="inf-val">${cardioObs}</span></div>`:''}
+      </div>
+
+      <!-- EXAMEN FÍSICO -->
+      <div class="inf-block">
+        <div class="inf-block-title">🩺 Examen Físico</div>
+        <div class="inf-row"><span class="inf-label">PA:</span><span class="inf-val">${pa} mmHg</span><span class="inf-label" style="margin-left:6px">FC:</span><span class="inf-val">${fc} lpm</span><span class="inf-label" style="margin-left:6px">FR:</span><span class="inf-val">${fr} rpm</span></div>
+        <div class="inf-row"><span class="inf-label">T°:</span><span class="inf-val">${temp}°C</span><span class="inf-label" style="margin-left:6px">SatO₂:</span><span class="inf-val">${sato2}%</span></div>
+        <div class="inf-row"><span class="inf-label">Ritmo:</span><span class="inf-val">${ritmo}</span></div>
+        <div class="inf-row"><span class="inf-label">Pulmón:</span><span class="inf-val">${pulmon}</span></div>
+        <div class="inf-row"><span class="inf-label">Edemas:</span><span class="inf-val">${edemas}</span></div>
+        <div class="inf-row"><span class="inf-label">Neurológico:</span><span class="inf-val">${neuro}</span></div>
+      </div>
+
+      <!-- VÍA AÉREA -->
+      <div class="inf-block">
+        <div class="inf-block-title">🫁 Vía Aérea (VAD)</div>
+        <div class="inf-row">
+          <span class="inf-label">Score VAD:</span>
+          <span class="inf-score-box"><span class="inf-score-num">${vadScore}</span><span>${vadLabel}</span></span>
+        </div>
+        <div class="inf-row"><span class="inf-label">Mallampati:</span><span class="inf-val">${mp}</span></div>
+        <div class="inf-row"><span class="inf-label">Apertura bucal:</span><span class="inf-val">${ap}</span></div>
+        <div class="inf-row"><span class="inf-label">DTM:</span><span class="inf-val">${dtm}</span></div>
+        <div class="inf-row"><span class="inf-label">Movilidad cervical:</span><span class="inf-val">${cerv}</span></div>
+      </div>
+
+    </div>
+    <div class="inf-pag-num">Página 1 / 2</div>
+  </div>`;
+
+  // ══════════════════════════════════════════════
+  //  CARILLA 2: Antecedentes + Medicación + Interconsultas + Firma
+  // ══════════════════════════════════════════════
+  const medRowsHTML = medItems.length
+    ? medItems.map(m => `<div class="inf-row"><span class="inf-label">${m.nom}</span><span class="inf-val">${m.dosis} — <strong>${m.conducta}</strong></span></div>`).join('')
+    : '<span class="inf-val" style="color:#999">Sin medicación registrada</span>';
+
+  const cirHTML = sinCir ? '<span class="inf-val" style="color:#999">Ninguno</span>'
+    : (cirItems.length ? cirItems.map(i=>`<div class="inf-val">• ${i}</div>`).join('') : '<span class="inf-val" style="color:#999">No registrados</span>');
+
+  const pag2 = `
+  <div class="inf-pagina">
+    ${headerHTML(2)}
+    ${miniHeader}
+
+    <div class="inf-body">
+
+      <!-- ANTECEDENTES PATOLÓGICOS -->
+      <div class="inf-block">
+        <div class="inf-block-title">🩺 Antecedentes Patológicos</div>
+        <div style="font-size:6.8pt;line-height:1.35;color:#1a1a2e">${apRes.split('\n').join('<br>').split('•').join('·')}</div>
+      </div>
+
+      <!-- ANTECEDENTES QUIRÚRGICOS -->
+      <div class="inf-block">
+        <div class="inf-block-title">🔪 Antecedentes Quirúrgicos Previos</div>
+        ${cirHTML}
+      </div>
+
+      <!-- MEDICACIÓN (full width) -->
+      <div class="inf-block inf-full">
+        <div class="inf-block-title">💊 Medicación Habitual y Conducta Perioperatoria</div>
+        <div class="inf-grid-3">${medRowsHTML}</div>
+      </div>
+
+      <!-- INTERCONSULTAS -->
+      <div class="inf-block">
+        <div class="inf-block-title">📋 Interconsultas</div>
+        <div class="inf-val">${interc}</div>
+      </div>
+
+      <!-- RECOMENDACIONES -->
+      <div class="inf-block">
+        <div class="inf-block-title">📝 Recomendaciones</div>
+        <div class="inf-val">${recom}</div>
+        ${premed!=='—'?`<div class="inf-row" style="margin-top:3px"><span class="inf-label">Premedicación:</span><span class="inf-val">${premed}</span></div>`:''}
+        ${profilAb!=='—'?`<div class="inf-row"><span class="inf-label">Profilaxis AB:</span><span class="inf-val">${profilAb}</span></div>`:''}
+      </div>
+
+    </div>
+
+    <!-- FIRMA RECUADRADA -->
+    <div class="inf-footer">
+      <div class="inf-firma-recuadro">
+        <div class="inf-firma-titulo">Firma y sello del Anestesiólogo</div>
+        <div class="inf-firma-nombre">${medico}</div>
+        <div class="inf-firma-linea"></div>
+      </div>
+    </div>
+    <div class="inf-pag-num">Página 2 / 2 — ASAAR · Consultorio Perioperatorio</div>
+  </div>`;
+
+  document.getElementById('print-informe').innerHTML = pag1 + pag2;
+}
+</script>
+
+</body>
+</html>
